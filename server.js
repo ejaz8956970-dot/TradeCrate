@@ -1,4 +1,5 @@
 require('dotenv').config();
+const fs = require('fs');
 const express = require('express');
 const cors = require('cors');
 const { Client, LocalAuth } = require('whatsapp-web.js');
@@ -28,13 +29,26 @@ function normalizePhone(raw) {
 // 1. FREE WHATSAPP CLIENT (FOR USERS / CUSTOMERS)
 // =========================================================================
 let waReady = false;
+let latestQr = null;
+
+const winChrome = 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
+const puppeteerCfg = {
+  headless: true,
+  args: [
+    '--no-sandbox',
+    '--disable-setuid-sandbox',
+    '--disable-dev-shm-usage',
+    '--disable-gpu',
+    '--no-first-run'
+  ]
+};
+if (process.platform === 'win32' && fs.existsSync(winChrome)) {
+  puppeteerCfg.executablePath = winChrome;
+}
+
 const waClient = new Client({
   authStrategy: new LocalAuth({ dataPath: './wa-session' }),
-  puppeteer: {
-    headless: true,
-    executablePath: 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
-    args: ['--no-sandbox', '--disable-setuid-sandbox']
-  }
+  puppeteer: puppeteerCfg
 });
 
 waClient.on('qr', (qr) => {
@@ -73,7 +87,7 @@ async function sendTelegramMessage(chatId, text) {
 }
 
 // =========================================================================
-// 3. SEND OTP ROUTE (channel: 'whatsapp' for users, 'telegram' for admin)
+// 3. HEALTH, QR SCAN & SEND OTP ROUTES
 // =========================================================================
 app.get('/', (_req, res) => {
   res.json({ ok: true, service: 'TradeCrate OTP Server', waReady });
@@ -106,7 +120,7 @@ app.post('/send-otp', async (req, res) => {
       if (!waReady) {
         return res.status(503).json({
           ok: false,
-          error: 'WhatsApp Bot abhi connect nahi hai. Terminal mein QR code scan karein.'
+          error: 'WhatsApp Bot abhi connect nahi hai. /qr page par QR code scan karein.'
         });
       }
 
@@ -129,12 +143,12 @@ app.post('/send-otp', async (req, res) => {
     if (existingChatId) {
       await sendTelegramMessage(
         existingChatId,
-        `🛡️ *TradeCrate Verification*\n\nAapka WhatsApp OTP code hai: *${code}*\nYeh code 5 minute tak valid hai.`
+        `🛡️ *TradeCrate Admin OTP*\n\nAapka Admin OTP code hai: *${code}*\nYeh code 5 minute tak valid hai.`
       );
       return res.json({
         ok: true,
         directSent: true,
-        message: 'Aapke WhatsApp par OTP bhej diya gaya hai.'
+        message: 'Admin Telegram par OTP bhej diya gaya hai.'
       });
     }
 
@@ -215,7 +229,7 @@ async function pollTelegram() {
       }
     }
   } catch (e) {
-    // Silent ignore when VPN is off so WhatsApp logs stay clean
+    // Silent ignore so WhatsApp logs stay clean
   } finally {
     setTimeout(pollTelegram, 2000);
   }
