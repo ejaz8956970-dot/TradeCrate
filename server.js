@@ -45,10 +45,7 @@ const puppeteerCfg = {
 if (process.platform === 'win32' && fs.existsSync(winChrome)) {
   puppeteerCfg.executablePath = winChrome;
 } else {
-  try {
-    const puppeteer = require('puppeteer');
-    puppeteerCfg.executablePath = puppeteer.executablePath();
-  } catch (e) {}
+  puppeteerCfg.executablePath = process.env.CHROME_PATH || '/usr/bin/chromium';
 }
 
 const waClient = new Client({
