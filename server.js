@@ -44,6 +44,11 @@ const puppeteerCfg = {
 };
 if (process.platform === 'win32' && fs.existsSync(winChrome)) {
   puppeteerCfg.executablePath = winChrome;
+} else {
+  try {
+    const puppeteer = require('puppeteer');
+    puppeteerCfg.executablePath = puppeteer.executablePath();
+  } catch (e) {}
 }
 
 const waClient = new Client({
@@ -229,7 +234,7 @@ async function pollTelegram() {
       }
     }
   } catch (e) {
-    // Silent ignore so WhatsApp logs stay clean
+    // Silent ignore when VPN is off so WhatsApp logs stay clean
   } finally {
     setTimeout(pollTelegram, 2000);
   }
