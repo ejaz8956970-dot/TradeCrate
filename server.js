@@ -1,243 +1,401 @@
-require('dotenv').config();
-const fs = require('fs');
 const express = require('express');
 const cors = require('cors');
-const { Client, LocalAuth } = require('whatsapp-web.js');
-const qrcode = require('qrcode-terminal');
+const QRCode = require('qrcode');
+const pino = require('pino');
+const fs = require('fs');
+const path = require('path');
+const { createClient } = require('@supabase/supabase-js');
+const {
+  default: makeWASocket,
+  useMultiFileAuthState,
+  DisconnectReason,
+  fetchLatestBaileysVersion,
+  initAuthCreds,
+  BufferJSON,
+  Browsers,
+  proto
+} = require('@whiskeysockets/baileys');
 
 const app = express();
 app.use(cors());
 app.use(express.json());
 
-const BOT_TOKEN = process.env.BOT_TOKEN;
-const BOT_USERNAME = process.env.BOT_USERNAME || 'tradecrate_verify_bot';
 const PORT = process.env.PORT || 4000;
-const TG_API = `https://api.telegram.org/bot${BOT_TOKEN}`;
+const SUPABASE_URL = process.env.SUPABASE_URL || 'https://prlqlaailpguduvoogtq.supabase.co';
+const SUPABASE_SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || '';
+const AUTH_DIR = path.join(__dirname, 'auth_info');
 
-const otpByPhone = new Map();
-const pendingStarts = new Map();
-const phoneChatIds = new Map();
+const sbAdmin = SUPABASE_SERVICE_ROLE_KEY
+  ? createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY)
+  : null;
 
-function normalizePhone(raw) {
+const otpStore = new Map();
+let sock = null;
+let isConnected = false;
+let botPhone = null;
+let latestQrDataUrl = null;
+let lastStatusText = 'Starting WhatsApp engine...';
+let clearAuthFn = async () => {};
+let reconnectTimer = null;
+
+function normalizePKPhone(raw) {
   let digits = String(raw || '').replace(/\D/g, '');
   if (digits.startsWith('0')) digits = '92' + digits.slice(1);
-  if (!digits.startsWith('92')) digits = '92' + digits;
+  if (digits.length === 10 && !digits.startsWith('92')) digits = '92' + digits;
   return digits;
 }
 
-// =========================================================================
-// 1. FREE WHATSAPP CLIENT (FOR USERS / CUSTOMERS)
-// =========================================================================
-let waReady = false;
-let latestQr = null;
+// Persistent Supabase Auth State (survives Render free-tier restarts)
+async function useSupabaseAuthState() {
+  const cache = new Map();
+  const { data: rows, error } = await sbAdmin.from('wa_auth_state').select('key, value');
+  if (error) throw new Error('Supabase wa_auth_state error: ' + error.message);
 
-const winChrome = 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
-const puppeteerCfg = {
-  headless: true,
-  args: [
-    '--no-sandbox',
-    '--disable-setuid-sandbox',
-    '--disable-dev-shm-usage',
-    '--disable-gpu',
-    '--no-first-run'
-  ]
-};
-if (process.platform === 'win32' && fs.existsSync(winChrome)) {
-  puppeteerCfg.executablePath = winChrome;
-} else {
-  puppeteerCfg.executablePath = process.env.CHROME_PATH || '/usr/bin/chromium';
-}
-
-const waClient = new Client({
-  authStrategy: new LocalAuth({ dataPath: './wa-session' }),
-  puppeteer: puppeteerCfg
-});
-
-waClient.on('qr', (qr) => {
-  latestQr = qr;
-  console.log('\n📱 WhatsApp QR Code scan karein (Linked Devices se):');
-  qrcode.generate(qr, { small: true });
-});
-
-waClient.on('ready', () => {
-  latestQr = null;
-  waReady = true;
-  console.log('✅ WhatsApp OTP Bot Ready hai! Ab customers ko WhatsApp par OTP jayega.');
-});
-
-waClient.on('disconnected', (reason) => {
-  waReady = false;
-  console.log('⚠️ WhatsApp disconnect ho gaya:', reason);
-});
-
-waClient.initialize();
-
-// =========================================================================
-// 2. TELEGRAM HELPER (STRICTLY FOR ADMIN)
-// =========================================================================
-async function sendTelegramMessage(chatId, text) {
-  const resp = await fetch(`${TG_API}/sendMessage`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      chat_id: chatId,
-      text,
-      parse_mode: 'Markdown'
-    })
-  });
-  return resp.json();
-}
-
-// =========================================================================
-// 3. HEALTH, QR SCAN & SEND OTP ROUTES
-// =========================================================================
-app.get('/', (_req, res) => {
-  res.json({ ok: true, service: 'TradeCrate OTP Server', waReady });
-});
-
-app.get('/qr', (_req, res) => {
-  if (waReady) {
-    return res.send('<html><body style="font-family:sans-serif;background:#0f172a;color:#34d399;display:flex;height:100vh;align-items:center;justify-content:center;"><h2>WhatsApp Bot Already Connected!</h2></body></html>');
+  for (const row of rows || []) {
+    try {
+      cache.set(row.key, JSON.parse(row.value, BufferJSON.reviver));
+    } catch (_) {}
   }
-  if (!latestQr) {
-    return res.send('<html><head><meta http-equiv="refresh" content="3"></head><body style="font-family:sans-serif;background:#0f172a;color:#fbbf24;display:flex;height:100vh;align-items:center;justify-content:center;"><h3>Generating WhatsApp QR... Page auto-refreshes every 3s.</h3></body></html>');
-  }
-  const qrImg = 'https://api.qrserver.com/v1/create-qr-code/?size=280x280&data=' + encodeURIComponent(latestQr);
-  res.send(`<html><head><meta http-equiv="refresh" content="15"></head><body style="font-family:sans-serif;background:#0f172a;color:#f8fafc;display:flex;flex-direction:column;height:100vh;align-items:center;justify-content:center;gap:14px;"><h2>Scan TradeCrate WhatsApp QR</h2><img src="${qrImg}" style="background:#fff;padding:12px;border-radius:16px;"/><p style="color:#94a3b8;">WhatsApp &rarr; Linked Devices &rarr; Link a Device</p></body></html>`);
-});
 
-app.post('/send-otp', async (req, res) => {
-  try {
-    const phone = normalizePhone(req.body.phone);
-    const channel = req.body.channel || 'whatsapp';
+  const creds = cache.get('creds') || initAuthCreds();
 
-    if (phone.length < 11) {
-      return res.status(400).json({ ok: false, error: 'Valid mobile number daalein (e.g. 03001234567).' });
-    }
-
-    const code = String(Math.floor(100000 + Math.random() * 900000));
-    otpByPhone.set(phone, { code, expiresAt: Date.now() + 5 * 60 * 1000 });
-
-    if (channel === 'whatsapp') {
-      if (!waReady) {
-        return res.status(503).json({
-          ok: false,
-          error: 'WhatsApp Bot abhi connect nahi hai. /qr page par QR code scan karein.'
+  const writeKeys = async (entries) => {
+    const upserts = [];
+    const deletes = [];
+    for (const [k, v] of entries) {
+      if (v === null || v === undefined) {
+        cache.delete(k);
+        deletes.push(k);
+      } else {
+        cache.set(k, v);
+        upserts.push({
+          key: k,
+          value: JSON.stringify(v, BufferJSON.replacer),
+          updated_at: new Date().toISOString()
         });
       }
-
-      const chatId = `${phone}@c.us`;
-      await waClient.sendMessage(
-        chatId,
-        `🔐 *TradeCrate Verification*\n\nAapka account OTP code hai: *${code}*\nYeh code 5 minute tak valid hai. Kisi ke saath share na karein.`
-      );
-
-      console.log(`📤 WhatsApp OTP bhej diya gaya: +${phone}`);
-      return res.json({
-        ok: true,
-        directSent: true,
-        message: 'Aapke WhatsApp par 6-digit OTP bhej diya gaya hai.'
-      });
     }
-
-    // Admin Flow: Telegram OTP
-    const existingChatId = phoneChatIds.get(phone);
-    if (existingChatId) {
-      await sendTelegramMessage(
-        existingChatId,
-        `🛡️ *TradeCrate Admin OTP*\n\nAapka Admin OTP code hai: *${code}*\nYeh code 5 minute tak valid hai.`
-      );
-      return res.json({
-        ok: true,
-        directSent: true,
-        message: 'Admin Telegram par OTP bhej diya gaya hai.'
-      });
+    if (upserts.length) {
+      await sbAdmin.from('wa_auth_state').upsert(upserts, { onConflict: 'key' });
     }
+    if (deletes.length) {
+      await sbAdmin.from('wa_auth_state').delete().in('key', deletes);
+    }
+  };
 
-    const startToken = `${phone}_${Date.now().toString(36)}`;
-    pendingStarts.set(startToken, { phone, createdAt: Date.now() });
-    const deepLink = `https://t.me/${BOT_USERNAME}?start=${startToken}`;
+  return {
+    state: {
+      creds,
+      keys: {
+        get: async (type, ids) => {
+          const out = {};
+          for (const id of ids) {
+            let val = cache.get(`${type}-${id}`);
+            if (val !== undefined) {
+              if (type === 'app-state-sync-key' && val) {
+                val = proto.Message.AppStateSyncKeyData.fromObject(val);
+              }
+              out[id] = val;
+            }
+          }
+          return out;
+        },
+        set: async (data) => {
+          const batch = [];
+          for (const category of Object.keys(data)) {
+            for (const id of Object.keys(data[category])) {
+              batch.push([`${category}-${id}`, data[category][id]]);
+            }
+          }
+          if (batch.length) await writeKeys(batch);
+        }
+      }
+    },
+    saveCreds: async () => writeKeys([['creds', creds]]),
+    clearAll: async () => {
+      cache.clear();
+      await sbAdmin.from('wa_auth_state').delete().neq('key', '');
+    }
+  };
+}
 
-    res.json({
-      ok: true,
-      directSent: false,
-      deepLink,
-      message: 'Admin Telegram bot open kar ke Start dabayein.'
+async function loadAuthState() {
+  if (sbAdmin) {
+    try {
+      const supaAuth = await useSupabaseAuthState();
+      clearAuthFn = supaAuth.clearAll;
+      return supaAuth;
+    } catch (e) {
+      console.error('Falling back to local auth:', e.message);
+    }
+  }
+  const fileAuth = await useMultiFileAuthState(AUTH_DIR);
+  clearAuthFn = async () => {
+    fs.rmSync(AUTH_DIR, { recursive: true, force: true });
+  };
+  return fileAuth;
+}
+
+async function startWhatsApp() {
+  clearTimeout(reconnectTimer);
+  try {
+    const { state, saveCreds } = await loadAuthState();
+    const { version } = await fetchLatestBaileysVersion();
+
+    sock = makeWASocket({
+      version,
+      auth: state,
+      logger: pino({ level: 'silent' }),
+      printQRInTerminal: false,
+      browser: Browsers.ubuntu('Chrome'),
+      markOnlineOnConnect: false,
+      syncFullHistory: false
+    });
+
+    sock.ev.on('creds.update', saveCreds);
+
+    sock.ev.on('connection.update', async (update) => {
+      const { connection, lastDisconnect, qr } = update;
+
+      if (qr) {
+        isConnected = false;
+        lastStatusText = 'Waiting for Pairing Code or QR Scan';
+        try {
+          latestQrDataUrl = await QRCode.toDataURL(qr);
+        } catch (_) {}
+      }
+
+      if (connection === 'open') {
+        isConnected = true;
+        latestQrDataUrl = null;
+        botPhone = sock.user?.id ? sock.user.id.split(':')[0] : 'Connected';
+        lastStatusText = `Connected (${botPhone})`;
+        console.log('WhatsApp Connected:', botPhone);
+      }
+
+      if (connection === 'close') {
+        isConnected = false;
+        const code = lastDisconnect?.error?.output?.statusCode;
+        console.log('WhatsApp Closed. Code:', code);
+
+        if (code === DisconnectReason.loggedOut) {
+          lastStatusText = 'Logged out. Clearing old session...';
+          await clearAuthFn();
+          reconnectTimer = setTimeout(startWhatsApp, 2000);
+        } else {
+          lastStatusText = 'Reconnecting to WhatsApp...';
+          reconnectTimer = setTimeout(startWhatsApp, 3500);
+        }
+      }
     });
   } catch (err) {
-    console.log('❌ Send OTP Error:', err.message);
+    lastStatusText = 'Init Error: ' + err.message;
+    reconnectTimer = setTimeout(startWhatsApp, 5000);
+  }
+}
+
+// Health & Status Endpoints
+app.get('/health', (_req, res) => {
+  res.json({
+    ok: true,
+    connected: isConnected,
+    botPhone,
+    persistentSession: Boolean(sbAdmin),
+    status: lastStatusText,
+    uptime: Math.floor(process.uptime())
+  });
+});
+
+app.get('/qr-status', (_req, res) => {
+  res.json({
+    connected: isConnected,
+    botPhone,
+    persistentSession: Boolean(sbAdmin),
+    status: lastStatusText,
+    qr: latestQrDataUrl
+  });
+});
+
+// 8-Digit Pairing Code Endpoint (No QR Scan Needed!)
+app.post('/pair', async (req, res) => {
+  try {
+    if (isConnected) {
+      return res.json({ ok: false, error: 'WhatsApp pehle se connected hai.' });
+    }
+    if (!sock) {
+      return res.status(503).json({ ok: false, error: 'Engine start ho raha hai, 3 second baad try karein.' });
+    }
+    const digits = normalizePKPhone(req.body?.phone);
+    if (digits.length < 11) {
+      return res.status(400).json({ ok: false, error: 'Valid WhatsApp number daalein (e.g. 03001234567).' });
+    }
+    const rawCode = await sock.requestPairingCode(digits);
+    const formatted = rawCode.match(/.{1,4}/g)?.join('-') || rawCode;
+    res.json({ ok: true, code: formatted, phone: digits });
+  } catch (err) {
+    res.status(500).json({ ok: false, error: err.message || 'Pairing code generate nahi hua. Reset kar ke try karein.' });
+  }
+});
+
+// Reset Broken Session Endpoint
+app.post('/reset', async (_req, res) => {
+  try {
+    isConnected = false;
+    latestQrDataUrl = null;
+    try { sock?.end(); } catch (_) {}
+    await clearAuthFn();
+    startWhatsApp();
+    res.json({ ok: true, message: 'Session reset ho gaya. 3 second mein naya code lein.' });
+  } catch (err) {
     res.status(500).json({ ok: false, error: err.message });
   }
 });
 
-// =========================================================================
-// 4. VERIFY OTP ROUTE
-// =========================================================================
-app.post('/verify-otp', (req, res) => {
-  const phone = normalizePhone(req.body.phone);
-  const code = String(req.body.otp || '').trim();
-  const record = otpByPhone.get(phone);
+// TradeCrate App Endpoint: POST /send-otp
+app.post('/send-otp', async (req, res) => {
+  try {
+    const phone = normalizePKPhone(req.body?.phone);
+    if (phone.length < 11) {
+      return res.status(400).json({ ok: false, error: 'Valid WhatsApp number daalein (e.g. 03001234567).' });
+    }
+    if (!isConnected || !sock) {
+      return res.status(503).json({
+        ok: false,
+        error: 'WhatsApp Bot abhi connect nahi hai. /qr page par Pairing Code ya QR se link karein.'
+      });
+    }
 
-  if (!record) return res.status(400).json({ ok: false, error: 'OTP nahi mila. Dobara request karein.' });
-  if (Date.now() > record.expiresAt) {
-    otpByPhone.delete(phone);
-    return res.status(400).json({ ok: false, error: 'OTP expire ho gaya hai.' });
-  }
-  if (record.code !== code) {
-    return res.status(400).json({ ok: false, error: 'Ghalat OTP code.' });
-  }
+    const jidCheck = await sock.onWhatsApp(`${phone}@s.whatsapp.net`).catch(() => []);
+    const targetJid = jidCheck?.[0]?.jid || `${phone}@s.whatsapp.net`;
+    if (jidCheck?.length && jidCheck[0].exists === false) {
+      return res.status(400).json({ ok: false, error: 'Is number par WhatsApp account maujood nahi hai.' });
+    }
 
-  otpByPhone.delete(phone);
-  res.json({ ok: true, phone });
+    const otp = String(Math.floor(100000 + Math.random() * 900000));
+    otpStore.set(phone, { otp, expiresAt: Date.now() + 5 * 60 * 1000 });
+
+    const text = `*TradeCrate Verification*\n\nAapka 6-digit OTP code hai: *${otp}*\n\nYeh code 5 minute tak valid hai. Kisi ke saath share na karein.`;
+    await sock.sendMessage(targetJid, { text });
+
+    res.json({ ok: true, message: 'Aapke WhatsApp par 6-digit OTP bhej diya gaya hai.' });
+  } catch (err) {
+    res.status(500).json({ ok: false, error: 'OTP bhejne mein masla aaya: ' + (err.message || 'Retry') });
+  }
 });
 
-// =========================================================================
-// 5. TELEGRAM POLLING (FOR ADMIN ONLY)
-// =========================================================================
-let offset = 0;
-async function pollTelegram() {
-  if (!BOT_TOKEN || BOT_TOKEN.includes('YOUR_TELEGRAM')) return;
-  try {
-    const resp = await fetch(`${TG_API}/getUpdates?offset=${offset + 1}&timeout=20`);
-    const data = await resp.json();
-    if (data.ok && Array.isArray(data.result)) {
-      for (const update of data.result) {
-        offset = update.update_id;
-        const msg = update.message;
-        if (!msg || !msg.text || !msg.chat) continue;
+// TradeCrate App Endpoint: POST /verify-otp
+app.post('/verify-otp', (req, res) => {
+  const phone = normalizePKPhone(req.body?.phone);
+  const otp = String(req.body?.otp || '').trim();
+  const record = otpStore.get(phone);
 
-        const chatId = msg.chat.id;
-        const text = msg.text.trim();
+  if (!record) {
+    return res.status(400).json({ ok: false, error: 'OTP expire ho gaya hai ya bheja nahi gaya.' });
+  }
+  if (Date.now() > record.expiresAt) {
+    otpStore.delete(phone);
+    return res.status(400).json({ ok: false, error: 'OTP ka waqt khatam ho gaya. Dobara mangwayein.' });
+  }
+  if (record.otp !== otp) {
+    return res.status(400).json({ ok: false, error: 'Ghalat OTP code. Dobara check karein.' });
+  }
 
-        if (text.startsWith('/start ')) {
-          const token = text.replace('/start ', '').trim();
-          const pending = pendingStarts.get(token);
-          if (pending) {
-            pendingStarts.delete(token);
-            phoneChatIds.set(pending.phone, chatId);
+  otpStore.delete(phone);
+  res.json({ ok: true, message: 'OTP verified.' });
+});
 
-            const entry = otpByPhone.get(pending.phone);
-            const otpCode = entry ? entry.code : String(Math.floor(100000 + Math.random() * 900000));
-            if (!entry) {
-              otpByPhone.set(pending.phone, { code: otpCode, expiresAt: Date.now() + 5 * 60 * 1000 });
-            }
+// Clean Link Dashboard (/ and /qr)
+const dashboardHtml = `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1.0" />
+  <title>TradeCrate WhatsApp Bot Link</title>
+  <style>
+    body { margin:0; font-family:system-ui,-apple-system,sans-serif; background:#0b1120; color:#f8fafc; display:flex; justify-content:center; padding:20px; }
+    .card { width:100%; max-width:420px; background:#11192c; border:1px solid rgba(255,255,255,0.1); border-radius:22px; padding:22px; box-shadow:0 20px 50px rgba(0,0,0,0.45); }
+    h2 { margin:0 0 6px; font-size:20px; }
+    .sub { color:#94a3b8; font-size:13px; margin:0 0 16px; }
+    .pill { display:inline-block; padding:6px 12px; border-radius:999px; font-size:12px; font-weight:700; margin-bottom:14px; }
+    .ok { background:rgba(16,185,129,0.18); color:#34d399; }
+    .wait { background:rgba(249,115,22,0.18); color:#fb923c; }
+    .box { background:#0d1526; border:1px solid rgba(255,255,255,0.08); border-radius:16px; padding:14px; margin-bottom:14px; }
+    input { width:100%; box-sizing:border-box; height:42px; border-radius:12px; border:1px solid rgba(255,255,255,0.15); background:#172136; color:#fff; padding:0 12px; font-size:14px; margin:8px 0 10px; }
+    button { width:100%; height:42px; border:0; border-radius:12px; font-weight:800; font-size:13px; cursor:pointer; background:linear-gradient(135deg,#ff5f00,#facc15); color:#0f172a; }
+    .btn-red { background:rgba(244,63,94,0.18); color:#fb7185; margin-top:8px; }
+    .code { font-size:28px; font-weight:900; letter-spacing:4px; text-align:center; color:#facc15; padding:12px; background:#172136; border-radius:12px; margin-top:10px; }
+    img { width:220px; height:220px; border-radius:14px; background:#fff; padding:8px; display:block; margin:10px auto 0; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>TradeCrate WhatsApp OTP</h2>
+    <p class="sub">Lightweight Baileys Server (Pairing Code + QR)</p>
+    <div id="statusPill" class="pill wait">Checking status...</div>
+    <div id="storageInfo" class="sub" style="font-size:11px;"></div>
 
-            await sendTelegramMessage(
-              chatId,
-              `🛡️ *TradeCrate Admin Connected!*\n\nAapka Admin OTP code hai: *${otpCode}*`
-            );
-          }
+    <div id="pairSection" class="box">
+      <strong>Option 1: 8-Digit Pairing Code (Best)</strong>
+      <p class="sub" style="margin:4px 0 6px;font-size:12px;">WhatsApp → Linked Devices → Link with phone number instead</p>
+      <input id="botPhoneInput" type="tel" placeholder="Bot WhatsApp No. e.g. 03001234567" />
+      <button onclick="getPairCode()">Get 8-Digit Pairing Code</button>
+      <div id="pairResult"></div>
+    </div>
+
+    <div id="qrSection" class="box" style="text-align:center;">
+      <strong>Option 2: Scan QR Code</strong>
+      <div id="qrWrap"><p class="sub" style="margin-top:8px;">Waiting for QR...</p></div>
+    </div>
+
+    <button class="btn-red" onclick="resetBot()">Reset Session / Link New Number</button>
+  </div>
+
+  <script>
+    async function poll() {
+      try {
+        const r = await fetch('/qr-status');
+        const d = await r.json();
+        const pill = document.getElementById('statusPill');
+        pill.textContent = d.status;
+        pill.className = 'pill ' + (d.connected ? 'ok' : 'wait');
+        document.getElementById('storageInfo').textContent = d.persistentSession
+          ? 'Supabase Session Active (Restart par logout nahi hoga)'
+          : 'Warning: SUPABASE_SERVICE_ROLE_KEY add karein taake restart par session save rahe';
+        document.getElementById('pairSection').style.display = d.connected ? 'none' : 'block';
+        document.getElementById('qrSection').style.display = d.connected ? 'none' : 'block';
+        if (d.qr) {
+          document.getElementById('qrWrap').innerHTML = '<img src="' + d.qr + '" alt="QR" />';
         }
+      } catch (_) {}
+    }
+    async function getPairCode() {
+      const phone = document.getElementById('botPhoneInput').value.trim();
+      const box = document.getElementById('pairResult');
+      box.innerHTML = '<p class="sub" style="margin-top:8px;">Generating code...</p>';
+      const r = await fetch('/pair', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ phone }) });
+      const d = await r.json();
+      if (d.ok) {
+        box.innerHTML = '<div class="code">' + d.code + '</div><p class="sub" style="text-align:center;margin:8px 0 0;">Yeh code phone ke WhatsApp mein daalein</p>';
+      } else {
+        box.innerHTML = '<p style="color:#fb7185;font-size:12px;margin-top:8px;">' + d.error + '</p>';
       }
     }
-  } catch (e) {
-    // Silent ignore when VPN is off so WhatsApp logs stay clean
-  } finally {
-    setTimeout(pollTelegram, 2000);
-  }
-}
+    async function resetBot() {
+      if (!confirm('Purana session clear kar ke naya link banayein?')) return;
+      await fetch('/reset', { method:'POST' });
+      document.getElementById('pairResult').innerHTML = '';
+      setTimeout(poll, 2000);
+    }
+    poll();
+    setInterval(poll, 3500);
+  </script>
+</body>
+</html>`;
+
+app.get('/', (_req, res) => res.send(dashboardHtml));
+app.get('/qr', (_req, res) => res.send(dashboardHtml));
 
 app.listen(PORT, () => {
-  console.log(`🚀 TradeCrate Dual OTP Server (WhatsApp + Telegram) chal raha hai: http://localhost:${PORT}`);
-  pollTelegram();
+  console.log('TradeCrate OTP Server running on port', PORT);
+  startWhatsApp();
 });
