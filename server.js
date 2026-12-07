@@ -45,7 +45,6 @@ function normalizePKPhone(raw) {
   return digits;
 }
 
-// Persistent Supabase Auth State (survives Render free-tier restarts)
 async function useSupabaseAuthState() {
   const cache = new Map();
   const { data: rows, error } = await sbAdmin.from('wa_auth_state').select('key, value');
@@ -194,7 +193,6 @@ async function startWhatsApp() {
   }
 }
 
-// Health & Status Endpoints
 app.get('/health', (_req, res) => {
   res.json({
     ok: true,
@@ -216,7 +214,6 @@ app.get('/qr-status', (_req, res) => {
   });
 });
 
-// 8-Digit Pairing Code Endpoint (No QR Scan Needed!)
 app.post('/pair', async (req, res) => {
   try {
     if (isConnected) {
@@ -237,7 +234,6 @@ app.post('/pair', async (req, res) => {
   }
 });
 
-// Reset Broken Session Endpoint
 app.post('/reset', async (_req, res) => {
   try {
     isConnected = false;
@@ -251,7 +247,6 @@ app.post('/reset', async (_req, res) => {
   }
 });
 
-// TradeCrate App Endpoint: POST /send-otp
 app.post('/send-otp', async (req, res) => {
   try {
     const phone = normalizePKPhone(req.body?.phone);
@@ -283,7 +278,6 @@ app.post('/send-otp', async (req, res) => {
   }
 });
 
-// TradeCrate App Endpoint: POST /verify-otp
 app.post('/verify-otp', (req, res) => {
   const phone = normalizePKPhone(req.body?.phone);
   const otp = String(req.body?.otp || '').trim();
@@ -304,7 +298,6 @@ app.post('/verify-otp', (req, res) => {
   res.json({ ok: true, message: 'OTP verified.' });
 });
 
-// Clean Link Dashboard (/ and /qr)
 const dashboardHtml = `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -336,7 +329,7 @@ const dashboardHtml = `<!DOCTYPE html>
 
     <div id="pairSection" class="box">
       <strong>Option 1: 8-Digit Pairing Code (Best)</strong>
-      <p class="sub" style="margin:4px 0 6px;font-size:12px;">WhatsApp → Linked Devices → Link with phone number instead</p>
+      <p class="sub" style="margin:4px 0 6px;font-size:12px;">WhatsApp -> Linked Devices -> Link with phone number instead</p>
       <input id="botPhoneInput" type="tel" placeholder="Bot WhatsApp No. e.g. 03001234567" />
       <button onclick="getPairCode()">Get 8-Digit Pairing Code</button>
       <div id="pairResult"></div>
@@ -360,7 +353,7 @@ const dashboardHtml = `<!DOCTYPE html>
         pill.className = 'pill ' + (d.connected ? 'ok' : 'wait');
         document.getElementById('storageInfo').textContent = d.persistentSession
           ? 'Supabase Session Active (Restart par logout nahi hoga)'
-          : 'Warning: SUPABASE_SERVICE_ROLE_KEY add karein taake restart par session save rahe';
+          : 'Warning: Render par SUPABASE_SERVICE_ROLE_KEY add karein';
         document.getElementById('pairSection').style.display = d.connected ? 'none' : 'block';
         document.getElementById('qrSection').style.display = d.connected ? 'none' : 'block';
         if (d.qr) {
