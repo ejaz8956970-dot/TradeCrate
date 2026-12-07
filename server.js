@@ -4,6 +4,9 @@ const QRCode = require('qrcode');
 const pino = require('pino');
 const fs = require('fs');
 const path = require('path');
+const WebSocket = require('ws');
+if (!globalThis.WebSocket) globalThis.WebSocket = WebSocket;
+
 const { createClient } = require('@supabase/supabase-js');
 const {
   default: makeWASocket,
@@ -21,12 +24,15 @@ app.use(cors());
 app.use(express.json());
 
 const PORT = process.env.PORT || 4000;
-const SUPABASE_URL = process.env.SUPABASE_URL || 'https://prlqlaailpguduvoogtq.supabase.co';
-const SUPABASE_SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || '';
+const SUPABASE_URL = (process.env.SUPABASE_URL || 'https://prlqlaailpguduvoogtq.supabase.co').trim();
+const SUPABASE_SERVICE_ROLE_KEY = (process.env.SUPABASE_SERVICE_ROLE_KEY || '').trim();
 const AUTH_DIR = path.join(__dirname, 'auth_info');
 
 const sbAdmin = SUPABASE_SERVICE_ROLE_KEY
-  ? createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY)
+  ? createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, {
+      auth: { persistSession: false, autoRefreshToken: false },
+      realtime: { transport: WebSocket }
+    })
   : null;
 
 const otpStore = new Map();

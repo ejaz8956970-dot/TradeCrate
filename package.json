@@ -1,6 +1,6 @@
 {
   "name": "tradecrate-otp-server",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "main": "server.js",
   "scripts": {
     "start": "node server.js"
@@ -11,6 +11,7 @@
     "cors": "^2.8.5",
     "express": "^4.19.2",
     "pino": "^9.4.0",
-    "qrcode": "^1.5.4"
+    "qrcode": "^1.5.4",
+    "ws": "^8.18.0"
   }
 }
