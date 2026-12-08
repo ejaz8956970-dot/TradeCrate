@@ -7,7 +7,7 @@
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.45.4",
-    "@whiskeysockets/baileys": "6.7.16",
+    "@whiskeysockets/baileys": "^6.7.16",
     "cors": "^2.8.5",
     "express": "^4.19.2",
     "pino": "^9.4.0",

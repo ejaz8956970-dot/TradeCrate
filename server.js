@@ -38,7 +38,6 @@ const sbAdmin = SUPABASE_SERVICE_ROLE_KEY
 const otpStore = new Map();
 let sock = null;
 let isConnected = false;
-let isStarting = false;
 let botPhone = null;
 let latestQrDataUrl = null;
 let lastStatusText = 'Starting WhatsApp engine...';
@@ -54,26 +53,13 @@ function normalizePKPhone(raw) {
 
 async function useSupabaseAuthState() {
   const cache = new Map();
+  const { data: rows, error } = await sbAdmin.from('wa_auth_state').select('key, value');
+  if (error) throw new Error('Supabase wa_auth_state error: ' + error.message);
 
-  // Fix 1: Load ALL rows in pages of 1000 (prevents truncated keys & Bad MAC)
-  let from = 0;
-  const pageSize = 1000;
-  while (true) {
-    const { data: rows, error } = await sbAdmin
-      .from('wa_auth_state')
-      .select('key, value')
-      .range(from, from + pageSize - 1);
-
-    if (error) throw new Error('Supabase wa_auth_state error: ' + error.message);
-    if (!rows || rows.length === 0) break;
-
-    for (const row of rows) {
-      try {
-        cache.set(row.key, JSON.parse(row.value, BufferJSON.reviver));
-      } catch (_) {}
-    }
-    if (rows.length < pageSize) break;
-    from += pageSize;
+  for (const row of rows || []) {
+    try {
+      cache.set(row.key, JSON.parse(row.value, BufferJSON.reviver));
+    } catch (_) {}
   }
 
   const creds = cache.get('creds') || initAuthCreds();
@@ -95,12 +81,10 @@ async function useSupabaseAuthState() {
       }
     }
     if (upserts.length) {
-      const { error } = await sbAdmin.from('wa_auth_state').upsert(upserts, { onConflict: 'key' });
-      if (error) console.error('Supabase upsert error:', error.message);
+      await sbAdmin.from('wa_auth_state').upsert(upserts, { onConflict: 'key' });
     }
     if (deletes.length) {
-      const { error } = await sbAdmin.from('wa_auth_state').delete().in('key', deletes);
-      if (error) console.error('Supabase delete error:', error.message);
+      await sbAdmin.from('wa_auth_state').delete().in('key', deletes);
     }
   };
 
@@ -157,21 +141,8 @@ async function loadAuthState() {
   return fileAuth;
 }
 
-function cleanupSocket() {
-  if (!sock) return;
-  try {
-    sock.ev.removeAllListeners();
-    sock.end(undefined);
-  } catch (_) {}
-  sock = null;
-}
-
 async function startWhatsApp() {
-  if (isStarting) return;
-  isStarting = true;
   clearTimeout(reconnectTimer);
-  cleanupSocket();
-
   try {
     const { state, saveCreds } = await loadAuthState();
     const { version } = await fetchLatestBaileysVersion();
@@ -183,15 +154,7 @@ async function startWhatsApp() {
       printQRInTerminal: false,
       browser: Browsers.ubuntu('Chrome'),
       markOnlineOnConnect: false,
-      syncFullHistory: false,
-      connectTimeoutMs: 60000,
-      // Fix 2: Ignore groups, status broadcasts & newsletters (stops Bad MAC spam)
-      shouldIgnoreJid: (jid) =>
-        !jid ||
-        jid.endsWith('@g.us') ||
-        jid === 'status@broadcast' ||
-        jid.endsWith('@newsletter'),
-      getMessage: async () => undefined
+      syncFullHistory: false
     });
 
     sock.ev.on('creds.update', saveCreds);
@@ -223,19 +186,16 @@ async function startWhatsApp() {
         if (code === DisconnectReason.loggedOut) {
           lastStatusText = 'Logged out. Clearing old session...';
           await clearAuthFn();
-          reconnectTimer = setTimeout(startWhatsApp, 2500);
+          reconnectTimer = setTimeout(startWhatsApp, 2000);
         } else {
           lastStatusText = 'Reconnecting to WhatsApp...';
-          reconnectTimer = setTimeout(startWhatsApp, 4000);
+          reconnectTimer = setTimeout(startWhatsApp, 3500);
         }
       }
     });
   } catch (err) {
-    console.error('WhatsApp Init Error:', err.message);
     lastStatusText = 'Init Error: ' + err.message;
     reconnectTimer = setTimeout(startWhatsApp, 5000);
-  } finally {
-    isStarting = false;
   }
 }
 
@@ -276,7 +236,6 @@ app.post('/pair', async (req, res) => {
     const formatted = rawCode.match(/.{1,4}/g)?.join('-') || rawCode;
     res.json({ ok: true, code: formatted, phone: digits });
   } catch (err) {
-    console.error('Pair error:', err.message);
     res.status(500).json({ ok: false, error: err.message || 'Pairing code generate nahi hua. Reset kar ke try karein.' });
   }
 });
@@ -285,8 +244,7 @@ app.post('/reset', async (_req, res) => {
   try {
     isConnected = false;
     latestQrDataUrl = null;
-    clearTimeout(reconnectTimer);
-    cleanupSocket();
+    try { sock?.end(); } catch (_) {}
     await clearAuthFn();
     startWhatsApp();
     res.json({ ok: true, message: 'Session reset ho gaya. 3 second mein naya code lein.' });
@@ -309,7 +267,7 @@ app.post('/send-otp', async (req, res) => {
     }
 
     const jidCheck = await sock.onWhatsApp(`${phone}@s.whatsapp.net`).catch(() => []);
-    const targetJid = jidCheck?.[0]?.jid || `${phone}@s.whatsapp.net`;
+    const targetJid = `${phone}@s.whatsapp.net`;
     if (jidCheck?.length && jidCheck[0].exists === false) {
       return res.status(400).json({ ok: false, error: 'Is number par WhatsApp account maujood nahi hai.' });
     }
@@ -322,7 +280,6 @@ app.post('/send-otp', async (req, res) => {
 
     res.json({ ok: true, message: 'Aapke WhatsApp par 6-digit OTP bhej diya gaya hai.' });
   } catch (err) {
-    console.error('Send OTP error:', err);
     res.status(500).json({ ok: false, error: 'OTP bhejne mein masla aaya: ' + (err.message || 'Retry') });
   }
 });
