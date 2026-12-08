@@ -397,7 +397,13 @@ const dashboardHtml = `<!DOCTYPE html>
 app.get('/', (_req, res) => res.send(dashboardHtml));
 app.get('/qr', (_req, res) => res.send(dashboardHtml));
 
+app.get('/app', (_req, res) => {
+  res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
+  res.sendFile(path.join(__dirname, 'app.html'));
+});
+
 app.listen(PORT, () => {
   console.log('TradeCrate OTP Server running on port', PORT);
   startWhatsApp();
 });
+
