@@ -1,15 +1,15 @@
-const express = require('express');
-const cors = require('cors');
-const QRCode = require('qrcode');
-const pino = require('pino');
-const fs = require('fs');
-const path = require('path');
-const WebSocket = require('ws');
+﻿import express from 'express';
+import cors from 'cors';
+import QRCode from 'qrcode';
+import pino from 'pino';
+import fs from 'fs';
+import path from 'path';
+import { fileURLToPath } from 'url';
+import WebSocket from 'ws';
 if (!globalThis.WebSocket) globalThis.WebSocket = WebSocket;
 
-const { createClient } = require('@supabase/supabase-js');
-const {
-  default: makeWASocket,
+import { createClient } from '@supabase/supabase-js';
+import makeWASocket, {
   useMultiFileAuthState,
   DisconnectReason,
   fetchLatestBaileysVersion,
@@ -17,7 +17,10 @@ const {
   BufferJSON,
   Browsers,
   proto
-} = require('@whiskeysockets/baileys');
+} from '@whiskeysockets/baileys';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
 const app = express();
 app.use(cors());
