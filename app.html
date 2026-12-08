@@ -1,0 +1,2866 @@
+﻿<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>TradeCrate — Wholesale Supply &amp; Order Settlement Platform</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-outer: #050811;
+      --bg-shell: #0B1120;
+      --bg-header: #0D1426;
+      --bg-surface: #11192C;
+      --bg-surface-2: #1B263B;
+      --bg-card-inner: #0D1526;
+      --bg-input: #172136;
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --border-input: rgba(255, 255, 255, 0.11);
+      --border-strong: rgba(251, 146, 60, 0.34);
+      --text-primary: #F8FAFC;
+      --text-secondary: #94A3B8;
+      --text-muted: #64748B;
+      --accent-orange: #FB923C;
+      --accent-orange-bg: rgba(249, 115, 22, 0.14);
+      --accent-orange-border: rgba(249, 115, 22, 0.32);
+      --accent-emerald: #34D399;
+      --accent-emerald-bg: rgba(16, 185, 129, 0.14);
+      --accent-emerald-border: rgba(16, 185, 129, 0.28);
+      --accent-amber: #FBBF24;
+      --accent-amber-bg: rgba(245, 158, 11, 0.15);
+      --accent-rose: #FB7185;
+      --accent-rose-bg: rgba(244, 63, 94, 0.15);
+      --accent-blue: #60A5FA;
+      --accent-blue-bg: rgba(59, 130, 246, 0.15);
+      --accent-indigo: #818CF8;
+      --accent-indigo-bg: rgba(99, 102, 241, 0.16);
+      --accent-sky: #38BDF8;
+      --accent-sky-bg: rgba(14, 165, 233, 0.15);
+      --grad-brand: linear-gradient(135deg, #FF5F00 0%, #FF9E00 52%, #FACC15 100%);
+      --grad-card: linear-gradient(145deg, rgba(255, 95, 0, 0.15) 0%, rgba(255, 158, 0, 0.08) 55%, rgba(250, 204, 21, 0.13) 100%);
+      --grad-wallet: linear-gradient(135deg, #EA580C 0%, #F59E0B 55%, #EAB308 100%);
+      --shadow-card: 0 10px 24px -10px rgba(0, 0, 0, 0.52);
+      --shadow-glow: 0 10px 24px -6px rgba(249, 115, 22, 0.38);
+      --nav-bg: #0D1426;
+      --nav-border: rgba(255, 255, 255, 0.09);
+      --nav-active-bg: rgba(249, 115, 22, 0.14);
+      --nav-shadow: 0 -6px 22px rgba(0, 0, 0, 0.42);
+      --promo-frame-bg: #0E172B;
+      --promo-dots-bg: #111C33;
+      --promo-dot-idle: rgba(255, 255, 255, 0.28);
+      --progress-track: rgba(255, 255, 255, 0.1);
+    }
+
+    html[data-theme="light"] {
+      --bg-outer: #E2E8F0;
+      --bg-shell: #F4F6FA;
+      --bg-header: #FFFFFF;
+      --bg-surface: #FFFFFF;
+      --bg-surface-2: #EEF2F7;
+      --bg-card-inner: #FFFBEB;
+      --bg-input: #F8FAFC;
+      --border-subtle: rgba(15, 23, 42, 0.08);
+      --border-input: rgba(15, 23, 42, 0.13);
+      --border-strong: rgba(234, 88, 12, 0.28);
+      --text-primary: #0F172A;
+      --text-secondary: #475569;
+      --text-muted: #64748B;
+      --accent-orange: #EA580C;
+      --accent-orange-bg: rgba(234, 88, 12, 0.10);
+      --accent-orange-border: rgba(234, 88, 12, 0.25);
+      --accent-emerald: #059669;
+      --accent-emerald-bg: rgba(5, 150, 105, 0.11);
+      --accent-emerald-border: rgba(5, 150, 105, 0.24);
+      --accent-amber: #D97706;
+      --accent-amber-bg: rgba(217, 119, 6, 0.12);
+      --accent-rose: #E11D48;
+      --accent-rose-bg: rgba(225, 29, 72, 0.11);
+      --accent-blue: #2563EB;
+      --accent-blue-bg: rgba(37, 99, 235, 0.10);
+      --accent-indigo: #4F46E5;
+      --accent-indigo-bg: rgba(79, 70, 229, 0.10);
+      --accent-sky: #0284C7;
+      --accent-sky-bg: rgba(2, 132, 199, 0.11);
+      --grad-brand: linear-gradient(135deg, #EA580C 0%, #F59E0B 55%, #EAB308 100%);
+      --grad-card: linear-gradient(145deg, #FFF7ED 0%, #FEF3C7 55%, #FEF9C3 100%);
+      --grad-wallet: linear-gradient(135deg, #EA580C 0%, #F59E0B 52%, #EAB308 100%);
+      --shadow-card: 0 6px 20px -8px rgba(15, 23, 42, 0.09);
+      --shadow-glow: 0 10px 24px -8px rgba(234, 88, 12, 0.34);
+      --nav-bg: #FFFFFF;
+      --nav-border: rgba(15, 23, 42, 0.09);
+      --nav-active-bg: rgba(234, 88, 12, 0.11);
+      --nav-shadow: 0 -6px 20px rgba(15, 23, 42, 0.07);
+      --promo-frame-bg: #FFFFFF;
+      --promo-dots-bg: #F1F5F9;
+      --promo-dot-idle: rgba(15, 23, 42, 0.22);
+      --progress-track: rgba(15, 23, 42, 0.1);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      font-family: 'Inter', sans-serif;
+      background-color: var(--bg-shell);
+      color: var(--text-primary);
+    }
+
+    @media (min-width: 640px) {
+      body {
+        background-color: var(--bg-outer);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+      }
+    }
+
+    h1, h2, h3, h4, .brand-font { font-family: 'Plus Jakarta Sans', sans-serif; }
+    .tabular { font-variant-numeric: tabular-nums; }
+    button, a, select, input { touch-action: manipulation; }
+
+    .app-shell {
+      width: 100%;
+      height: 100dvh;
+      max-width: 460px;
+      margin: 0 auto;
+      background-color: var(--bg-shell);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+    }
+
+    @media (min-width: 640px) {
+      .app-shell {
+        height: min(880px, 94dvh);
+        border-radius: 32px;
+        border: 1px solid var(--border-subtle);
+        box-shadow: 0 24px 60px -15px rgba(0, 0, 0, 0.45);
+      }
+    }
+
+    .app-scroll-area {
+      flex: 1 1 auto;
+      overflow-y: auto;
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior-y: contain;
+    }
+
+    .app-header {
+      background-color: var(--bg-header);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: calc(11px + env(safe-area-inset-top, 0px)) 12px 11px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .header-action-btn {
+      height: 34px;
+      border-radius: 10px;
+      background-color: var(--bg-surface-2);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+      transition: transform 0.12s ease, border-color 0.15s ease;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .header-action-btn:active { transform: scale(0.95); }
+
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      height: 19px;
+      padding: 0 7px;
+      border-radius: 999px;
+      font-size: 9.5px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      line-height: 1;
+      text-transform: uppercase;
+      background-color: var(--accent-orange-bg);
+      color: var(--accent-orange);
+      border: 1px solid var(--accent-orange-border);
+      vertical-align: middle;
+    }
+
+    .admin-pill-btn {
+      height: 34px;
+      padding: 0 10px;
+      border-radius: 10px;
+      font-size: 11px;
+      font-weight: 800;
+      align-items: center;
+      gap: 6px;
+      background-color: var(--accent-orange-bg);
+      color: var(--accent-orange);
+      border: 1px solid var(--accent-orange-border);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .admin-pill-btn:active { transform: scale(0.95); }
+
+    .surface-box {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      box-shadow: var(--shadow-card);
+    }
+
+    .surface-soft {
+      background-color: var(--bg-surface-2);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+    }
+
+    .pro-input {
+      width: 100%;
+      height: 40px;
+      padding: 0 12px;
+      border-radius: 12px;
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-input);
+      color: var(--text-primary);
+      font-size: 12.5px;
+      font-weight: 600;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .pro-input:focus {
+      border-color: var(--accent-orange);
+      box-shadow: 0 0 0 3px var(--accent-orange-bg);
+    }
+    .pro-input::placeholder {
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    select.pro-input {
+      appearance: none;
+      -webkit-appearance: none;
+      padding-right: 30px;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%2364748B' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 10px center;
+      text-overflow: ellipsis;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-secondary);
+      margin-bottom: 5px;
+    }
+
+    .crate-gradient-card {
+      background: var(--grad-card);
+      border: 1px solid var(--border-strong);
+      box-shadow: var(--shadow-card);
+    }
+
+    .wallet-hero {
+      background: var(--grad-wallet);
+      box-shadow: var(--shadow-glow);
+    }
+
+    .btn-brand {
+      background: var(--grad-brand);
+      color: #0F172A;
+      font-weight: 800;
+      box-shadow: var(--shadow-glow);
+      transition: transform 0.12s ease, filter 0.15s ease;
+    }
+    .btn-brand:active { transform: scale(0.98); }
+
+    .brand-text-grad {
+      background: var(--grad-brand);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .txt-orange { color: var(--accent-orange); }
+    .txt-emerald { color: var(--accent-emerald); }
+    .txt-amber { color: var(--accent-amber); }
+    .txt-rose { color: var(--accent-rose); }
+    .txt-blue { color: var(--accent-blue); }
+    .txt-indigo { color: var(--accent-indigo); }
+    .txt-sky { color: var(--accent-sky); }
+
+    .badge-orange {
+      background-color: var(--accent-orange-bg);
+      color: var(--accent-orange);
+      border: 1px solid var(--accent-orange-border);
+    }
+    .badge-emerald {
+      background-color: var(--accent-emerald-bg);
+      color: var(--accent-emerald);
+      border: 1px solid var(--accent-emerald-border);
+    }
+    .badge-amber {
+      background-color: var(--accent-amber-bg);
+      color: var(--accent-amber);
+    }
+    .badge-rose {
+      background-color: var(--accent-rose-bg);
+      color: var(--accent-rose);
+    }
+    .badge-sky {
+      background-color: var(--accent-sky-bg);
+      color: var(--accent-sky);
+    }
+
+    /* My Tab Menu Rows */
+    .my-menu-row {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 13px 14px;
+      text-align: left;
+      transition: background-color 0.15s ease;
+    }
+    .my-menu-row:active {
+      background-color: var(--bg-surface-2);
+    }
+    .my-menu-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* Toggle Switch */
+    .tc-switch {
+      position: relative;
+      display: inline-block;
+      width: 42px;
+      height: 24px;
+      flex-shrink: 0;
+    }
+    .tc-switch input { opacity: 0; width: 0; height: 0; }
+    .tc-slider {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background-color: var(--bg-surface-2);
+      border: 1px solid var(--border-input);
+      border-radius: 999px;
+      transition: 0.2s;
+    }
+    .tc-slider:before {
+      position: absolute;
+      content: "";
+      height: 18px;
+      width: 18px;
+      left: 2px;
+      top: 2px;
+      background-color: var(--text-secondary);
+      border-radius: 50%;
+      transition: 0.2s;
+    }
+    .tc-switch input:checked + .tc-slider {
+      background: var(--grad-brand);
+      border-color: transparent;
+    }
+    .tc-switch input:checked + .tc-slider:before {
+      transform: translateX(18px);
+      background-color: #0F172A;
+    }
+
+    /* Uncropped Premium Offer Carousel (Home Tab Only) */
+    .offer-card-frame {
+      width: 100%;
+      border-radius: 22px;
+      overflow: hidden;
+      background-color: var(--promo-frame-bg);
+      border: 1px solid var(--border-strong);
+      box-shadow: var(--shadow-card);
+    }
+    .offer-3d-viewport {
+      width: 100%;
+      overflow: hidden;
+      background: #0B1120;
+      touch-action: pan-y;
+    }
+    .offer-3d-track {
+      display: flex;
+      flex-wrap: nowrap;
+      align-items: center;
+      width: 100%;
+      will-change: transform;
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .offer-3d-slide {
+      flex: 0 0 100%;
+      min-width: 100%;
+      width: 100%;
+      cursor: pointer;
+    }
+    .offer-3d-slide img {
+      width: 100%;
+      height: auto;
+      display: block;
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+    .offer-dots-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 12px;
+      background-color: var(--promo-frame-bg);
+    }
+    .offer-dots-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background-color: var(--promo-dots-bg);
+      border: 1px solid var(--border-subtle);
+    }
+    .offer-dot {
+      position: relative;
+      height: 6px;
+      width: 7px;
+      border-radius: 999px;
+      background: var(--promo-dot-idle);
+      overflow: hidden;
+      border: 0;
+      padding: 0;
+      cursor: pointer;
+      transition: width 0.3s ease;
+    }
+    .offer-dot.is-active { width: 26px; }
+    .offer-dot.is-active::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, #EA580C, #F59E0B, #FACC15);
+      transform-origin: left center;
+      animation: offerProgress 5s linear forwards;
+    }
+    @keyframes offerProgress {
+      from { transform: scaleX(0); }
+      to { transform: scaleX(1); }
+    }
+
+    /* Fixed Bottom Navigation Bar */
+    .bottom-nav-bar {
+      flex-shrink: 0;
+      width: 100%;
+      background-color: var(--nav-bg);
+      border-top: 1px solid var(--nav-border);
+      box-shadow: var(--nav-shadow);
+      padding: 7px 8px calc(8px + env(safe-area-inset-bottom, 0px)) 8px;
+      z-index: 30;
+    }
+    .nav-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 6px 2px;
+      border-radius: 14px;
+      color: var(--text-muted);
+      transition: background-color 0.15s ease, color 0.15s ease, transform 0.12s ease;
+    }
+    .nav-btn:active { transform: scale(0.94); }
+    .nav-btn.is-active {
+      color: var(--accent-orange);
+      background-color: var(--nav-active-bg);
+    }
+    .nav-btn.is-active span { font-weight: 800; }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    .modal-backdrop { background: rgba(2, 6, 23, 0.72); }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.82); }
+    }
+    .live-dot { animation: pulseDot 1.8s infinite; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- SCROLLABLE AREA -->
+    <div id="appScrollArea" class="app-scroll-area">
+
+      <!-- TOP HEADER -->
+      <header class="app-header">
+        <div class="flex items-center gap-2.5 min-w-0 flex-1">
+          <div class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 shadow-md" style="background: var(--grad-brand);">
+            <svg class="w-5 h-5 text-slate-950" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/>
+              <path d="m3.3 7 8.7 5 8.7-5"/>
+              <path d="M12 22V12"/>
+            </svg>
+          </div>
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center gap-1.5 leading-none">
+              <span class="brand-font text-[17px] font-extrabold tracking-tight leading-none" style="color: var(--text-primary);">Trade<span class="brand-text-grad">Crate</span></span>
+              <span class="live-pill">
+                <span class="w-1.5 h-1.5 rounded-full live-dot" style="background-color: var(--accent-orange);"></span>
+                LIVE
+              </span>
+            </div>
+            <p class="text-[9.5px] font-medium truncate mt-1" style="color: var(--text-secondary);">Wholesale Lot &amp; 3% Settlement</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="themeToggleBtn" onclick="toggleTheme()" aria-label="Toggle Light or Dark Mode" class="header-action-btn w-[34px]">
+            <svg id="sunIcon" class="w-4 h-4 text-amber-400 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2m-7.07-15.07 1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+            </svg>
+            <svg id="moonIcon" class="w-4 h-4" style="color: var(--text-primary);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+            </svg>
+          </button>
+
+          <button id="adminHeaderBtn" onclick="switchTab('tradedesk')" class="hidden admin-pill-btn">
+            <span class="w-1.5 h-1.5 rounded-full live-dot" style="background-color: var(--accent-orange);"></span>
+            Desk
+          </button>
+
+          <button id="logoutBtn" onclick="handleSignOut()" title="Sign Out" class="hidden header-action-btn px-2.5 hover:border-rose-500/40">
+            Exit
+          </button>
+        </div>
+      </header>
+
+      <!-- AUTH SCREEN (Privacy-First: Mobile + Password + Optional Referral + WhatsApp OTP) -->
+      <section id="authScreen" class="px-4 py-5 flex flex-col justify-between gap-5">
+        <div>
+          <div class="wallet-hero rounded-[24px] p-5 text-slate-950 relative overflow-hidden mb-5">
+            <div class="absolute -right-8 -top-8 w-32 h-32 rounded-full bg-white/20 pointer-events-none"></div>
+            <span class="inline-block text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-full bg-slate-950/15 text-slate-950 mb-2">Verified Supply Pools</span>
+            <h1 class="text-xl font-extrabold leading-tight">Fund Wholesale Crates. Earn Fixed +3% Settlement.</h1>
+            <p class="text-xs font-semibold text-slate-950/80 mt-1.5">Zero physical delivery. Private UID accounts, flexible lot cycles, and automated +3% payouts upon settlement.</p>
+          </div>
+
+          <div class="surface-box rounded-3xl p-4 sm:p-5">
+            <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl surface-soft mb-4">
+              <button id="authTabLogin" type="button" onclick="setAuthMode('login')" class="py-2 rounded-xl text-xs font-extrabold btn-brand">Sign In</button>
+              <button id="authTabSignup" type="button" onclick="setAuthMode('signup')" class="py-2 rounded-xl text-xs font-bold" style="color: var(--text-secondary);">Create Account</button>
+            </div>
+
+            <!-- LOGIN FORM -->
+            <form id="loginForm" onsubmit="handleLoginSubmit(event)" class="space-y-3">
+              <div>
+                <label class="field-label">Mobile Number (or Admin Email)</label>
+                <input id="loginIdentifier" type="text" required placeholder="03001234567" class="pro-input" />
+              </div>
+              <div>
+                <label class="field-label">Password</label>
+                <input id="loginPassword" type="password" required minlength="6" placeholder="••••••••" class="pro-input" />
+              </div>
+              <button id="loginSubmitBtn" type="submit" class="w-full py-3 rounded-2xl text-sm btn-brand mt-1">
+                Sign In to TradeCrate
+              </button>
+            </form>
+
+            <!-- SIGNUP FORM WITH WHATSAPP OTP + OPTIONAL REFERRAL -->
+            <form id="signupForm" onsubmit="handleSignupStep(event)" class="hidden space-y-3">
+              <div>
+                <label class="field-label">WhatsApp Mobile Number</label>
+                <input id="signupPhone" type="tel" required placeholder="03001234567" class="pro-input" />
+              </div>
+              <div>
+                <label class="field-label">Create Password</label>
+                <input id="signupPassword" type="password" required minlength="6" placeholder="Minimum 6 characters" class="pro-input" />
+              </div>
+              <div>
+                <label class="field-label">Referral Code <span style="color: var(--text-muted);">(Optional)</span></label>
+                <input id="signupReferralCode" type="text" placeholder="e.g. TC104829 (leave blank if none)" class="pro-input uppercase" />
+              </div>
+
+              <div id="otpSection" class="hidden space-y-2.5 pt-2 border-t" style="border-color: var(--border-subtle);">
+                <div>
+                  <label class="field-label txt-emerald">Enter 6-Digit WhatsApp OTP</label>
+                  <input id="signupOtpInput" type="text" maxlength="6" inputmode="numeric" placeholder="e.g. 482910" class="pro-input text-center text-base font-extrabold tracking-[0.35em] tabular" />
+                </div>
+                <button type="button" onclick="requestWhatsAppOtp()" class="w-full text-[11px] font-bold txt-emerald hover:underline">
+                  Resend WhatsApp OTP
+                </button>
+              </div>
+
+              <button id="signupActionBtn" type="submit" class="w-full py-3 rounded-2xl text-sm btn-brand mt-1">
+                Get WhatsApp OTP
+              </button>
+            </form>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2 text-center pb-2">
+          <div class="surface-box rounded-2xl p-2.5">
+            <p class="text-[10px] font-bold" style="color: var(--text-muted);">Starter</p>
+            <p class="text-xs font-extrabold tabular mt-0.5">Rs 1,000</p>
+            <p class="text-[10px] font-bold txt-emerald tabular">+Rs 30 (3%)</p>
+          </div>
+          <div class="surface-box rounded-2xl p-2.5">
+            <p class="text-[10px] font-bold" style="color: var(--text-muted);">Fast Cycles</p>
+            <p class="text-xs font-extrabold tabular mt-0.5">1 Min – 30d</p>
+            <p class="text-[10px] font-bold txt-emerald tabular">Fixed +3%</p>
+          </div>
+          <div class="surface-box rounded-2xl p-2.5">
+            <p class="text-[10px] font-bold" style="color: var(--text-muted);">Referral</p>
+            <p class="text-xs font-extrabold tabular mt-0.5">10% Share</p>
+            <p class="text-[10px] font-bold txt-emerald tabular">On Profit</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- MAIN APP CONTAINER -->
+      <main id="appContainer" class="hidden px-4 pt-4 pb-6 space-y-4">
+
+        <!-- HOME OFFER BANNER (STRICTLY HOME TAB ONLY) -->
+        <section id="homeOfferBanner" aria-label="Featured Offers">
+          <div class="offer-card-frame">
+            <div class="offer-3d-viewport" id="offer3dStage">
+              <div class="offer-3d-track" id="offer3dTrack">
+                <div class="offer-3d-slide" onclick="switchTab('crates')">
+                  <img src="./assets/offers/offer-1.webp" alt="Featured Offer 1" />
+                </div>
+                <div class="offer-3d-slide" onclick="switchTab('crates')">
+                  <img src="./assets/offers/offer-2.webp" alt="Featured Offer 2" />
+                </div>
+                <div class="offer-3d-slide" onclick="switchTab('crates')">
+                  <img src="./assets/offers/offer-3.webp" alt="Featured Offer 3" />
+                </div>
+              </div>
+            </div>
+            <div class="offer-dots-bar">
+              <div id="offer3dDots" class="offer-dots-pill">
+                <button type="button" onclick="goToOfferSlide(0)" aria-label="Slide 1" class="offer-dot is-active"></button>
+                <button type="button" onclick="goToOfferSlide(1)" aria-label="Slide 2" class="offer-dot"></button>
+                <button type="button" onclick="goToOfferSlide(2)" aria-label="Slide 3" class="offer-dot"></button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- WALLET SUMMARY CARD (Shown ONLY on Home & Wallet Tabs — UID Privacy) -->
+        <section id="walletHeroSection" class="wallet-hero rounded-[24px] p-5 text-slate-950 relative overflow-hidden">
+          <div class="absolute -right-8 -top-8 w-36 h-36 rounded-full bg-white/20 pointer-events-none"></div>
+          <div class="absolute -left-10 -bottom-12 w-32 h-32 rounded-full bg-amber-200/25 pointer-events-none"></div>
+
+          <div class="flex items-start justify-between gap-2 relative z-10">
+            <div class="min-w-0">
+              <button type="button" onclick="copyMyUid()" class="inline-flex items-center gap-1.5 text-[10.5px] font-extrabold uppercase tracking-wider text-slate-950/80 active:opacity-70">
+                <span id="userGreeting">UID: ------ • WALLET BALANCE</span>
+              </button>
+              <h1 id="walletBalanceDisplay" class="text-3xl font-extrabold tracking-tight tabular mt-0.5">Rs 0</h1>
+            </div>
+            <span class="px-2.5 py-1 rounded-full text-[10.5px] font-extrabold bg-slate-950/15 text-slate-950 shrink-0">
+              +3.0% Fixed Yield
+            </span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5 mt-4 pt-3.5 border-t border-slate-950/15 relative z-10">
+            <div class="bg-slate-950/10 rounded-2xl px-3 py-2.5">
+              <p class="text-[10px] font-bold uppercase tracking-wide text-slate-950/75">Active Locked Lots</p>
+              <p id="lockedBalanceDisplay" class="text-sm font-extrabold tabular mt-0.5">Rs 0</p>
+            </div>
+            <div class="bg-slate-950/10 rounded-2xl px-3 py-2.5">
+              <p class="text-[10px] font-bold uppercase tracking-wide text-slate-950/75">Total 3% Earned</p>
+              <p id="earnedProfitDisplay" class="text-sm font-extrabold tabular mt-0.5">+Rs 0</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5 mt-3.5 relative z-10">
+            <button onclick="openWalletModal('deposit')" class="py-2.5 px-3 rounded-xl bg-slate-950 text-amber-300 font-bold text-xs flex items-center justify-center gap-1.5 shadow-md active:scale-95 transition">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 5v14M5 12h14"/></svg>
+              Deposit Funds
+            </button>
+            <button onclick="openWalletModal('withdraw')" class="py-2.5 px-3 rounded-xl bg-white text-slate-950 font-bold text-xs flex items-center justify-center gap-1.5 shadow-md active:scale-95 transition">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M7 17 17 7M7 7h10v10"/></svg>
+              Withdraw
+            </button>
+          </div>
+        </section>
+
+        <!-- TAB 0: HOME DASHBOARD -->
+        <section id="tab-home" class="space-y-3.5">
+          <div class="surface-box rounded-3xl p-4 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <h2 class="text-sm font-extrabold">Home Dashboard</h2>
+              <span class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full badge-orange">Live Offers</span>
+            </div>
+            <p class="text-xs leading-relaxed" style="color: var(--text-secondary);">Explore featured wholesale crate offers above, check your wallet balance, or jump directly to open crates.</p>
+            <div class="grid grid-cols-2 gap-2.5 pt-0.5">
+              <button onclick="switchTab('crates')" class="py-2.5 px-3 rounded-xl btn-brand text-xs">Browse Crates</button>
+              <button onclick="switchTab('wallet')" class="py-2.5 px-3 rounded-xl surface-soft text-xs font-extrabold">Open Wallet</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 1: CRATES MARKETPLACE -->
+        <section id="tab-crates" class="hidden space-y-3.5">
+          <div class="flex items-center gap-2">
+            <div class="flex-1 relative">
+              <svg class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" style="color: var(--text-muted);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+              </svg>
+              <input id="crateSearchInput" oninput="renderCrates()" type="text" placeholder="Search crates or codes..." class="pro-input pl-9" />
+            </div>
+            <select id="tierFilterSelect" onchange="renderCrates()" class="pro-input w-[124px] shrink-0 text-xs">
+              <option value="all">All Prices</option>
+              <option value="1000">Rs 1,000</option>
+              <option value="1500">Rs 1,500</option>
+              <option value="2000">Rs 2,000</option>
+              <option value="2500">Rs 2,500</option>
+              <option value="3000">Rs 3,000</option>
+              <option value="3500">Rs 3,500</option>
+              <option value="4000">Rs 4,000</option>
+              <option value="10000">Rs 10,000</option>
+              <option value="50000">Rs 50,000</option>
+              <option value="custom">Custom</option>
+            </select>
+          </div>
+
+          <div id="categoryPills" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5"></div>
+
+          <div class="flex items-center justify-between px-0.5">
+            <h2 class="text-sm font-extrabold tracking-tight">Open Supply Crates</h2>
+            <span id="openCrateCount" class="text-[11px] font-semibold" style="color: var(--text-secondary);">0 Crates Available</span>
+          </div>
+
+          <div id="cratesListContainer" class="space-y-3"></div>
+        </section>
+
+        <!-- TAB 2: MY ORDERS (Regular Users) -->
+        <section id="tab-orders" class="hidden space-y-3.5">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <div>
+              <h2 class="text-base font-extrabold">My Lot Orders</h2>
+              <p class="text-xs" style="color: var(--text-secondary);">Track active timers &amp; +3% settlements</p>
+            </div>
+            <div class="flex gap-1 surface-soft p-1 rounded-xl">
+              <button onclick="setOrderFilter('all')" id="ordFilter-all" class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold btn-brand">All</button>
+              <button onclick="setOrderFilter('active')" id="ordFilter-active" class="px-2.5 py-1 rounded-lg text-[11px] font-bold" style="color: var(--text-secondary);">Active</button>
+              <button onclick="setOrderFilter('settled')" id="ordFilter-settled" class="px-2.5 py-1 rounded-lg text-[11px] font-bold" style="color: var(--text-secondary);">Settled</button>
+            </div>
+          </div>
+          <div id="ordersListContainer" class="space-y-3"></div>
+        </section>
+
+        <!-- TAB 2B: ADMIN UNIFIED TRADE DESK (Buy Lots, Deposits & Withdraws in ONE Screen) -->
+        <section id="tab-tradedesk" class="hidden space-y-3.5">
+          <div class="crate-gradient-card rounded-2xl p-4 space-y-3">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <span class="inline-block text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-md bg-orange-500 text-slate-950">Admin Trade Desk</span>
+                <h2 class="text-base font-extrabold mt-1.5 leading-snug">Live Buy, Sell &amp; Orders</h2>
+                <p class="text-[11px] mt-0.5" style="color: var(--text-secondary);">UID-only privacy control • Instant 1-Click Settlement</p>
+              </div>
+              <button onclick="refreshAllData(true)" class="px-2.5 py-1.5 rounded-xl surface-soft text-[11px] font-extrabold shrink-0">
+                Sync
+              </button>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2 text-center">
+              <div class="surface-box rounded-xl py-2 px-1.5">
+                <p class="text-[9.5px] font-bold uppercase" style="color: var(--text-muted);">Active Lots</p>
+                <p id="tdActiveCount" class="text-base font-extrabold tabular mt-0.5">0</p>
+              </div>
+              <div class="surface-box rounded-xl py-2 px-1.5">
+                <p class="text-[9.5px] font-bold uppercase" style="color: var(--text-muted);">Ready Now</p>
+                <p id="tdReadyCount" class="text-base font-extrabold txt-emerald tabular mt-0.5">0</p>
+              </div>
+              <div class="surface-box rounded-xl py-2 px-1.5">
+                <p class="text-[9.5px] font-bold uppercase" style="color: var(--text-muted);">Cash Queue</p>
+                <p id="tdPendingCount" class="text-base font-extrabold txt-orange tabular mt-0.5">0</p>
+              </div>
+            </div>
+
+            <button id="tdSettleAllBtn" onclick="adminSettleAllReady()" class="w-full py-2.5 rounded-xl btn-brand text-xs flex items-center justify-center gap-1.5">
+              Settle All Ready Lots (0)
+            </button>
+          </div>
+
+          <div class="relative">
+            <svg class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" style="color: var(--text-muted);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+            </svg>
+            <input id="tdSearchInput" oninput="renderTradeDesk()" type="text" placeholder="Search by User UID, Batch Code or TRX..." class="pro-input pl-9" />
+          </div>
+
+          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+            <button onclick="setTradeDeskFilter('all')" id="tdFilter-all" class="px-3 py-1.5 rounded-full text-xs font-extrabold btn-brand whitespace-nowrap">All</button>
+            <button onclick="setTradeDeskFilter('lots')" id="tdFilter-lots" class="px-3 py-1.5 rounded-full text-xs font-bold surface-soft whitespace-nowrap" style="color: var(--text-secondary);">Active Lots</button>
+            <button onclick="setTradeDeskFilter('deposits')" id="tdFilter-deposits" class="px-3 py-1.5 rounded-full text-xs font-bold surface-soft whitespace-nowrap" style="color: var(--text-secondary);">Deposits</button>
+            <button onclick="setTradeDeskFilter('withdraws')" id="tdFilter-withdraws" class="px-3 py-1.5 rounded-full text-xs font-bold surface-soft whitespace-nowrap" style="color: var(--text-secondary);">Withdraws</button>
+          </div>
+
+          <div id="tdListContainer" class="space-y-2.5"></div>
+        </section>
+
+        <!-- TAB 3: WALLET LEDGER -->
+        <section id="tab-wallet" class="hidden space-y-3.5">
+          <div class="surface-box rounded-2xl p-4 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-extrabold uppercase tracking-wider txt-orange">Official Receiving Account</span>
+              <span class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full badge-emerald">Verified</span>
+            </div>
+            <p class="text-xs leading-relaxed" style="color: var(--text-secondary);">Send your deposit via JazzCash / Easypaisa / Bank Transfer and submit your TRX Reference ID for fast admin approval.</p>
+            <div class="surface-soft rounded-xl p-3 flex items-center justify-between gap-2 text-xs">
+              <div class="min-w-0">
+                <p class="font-extrabold">TradeCrate Treasury Desk</p>
+                <p class="tabular font-medium text-[11px] mt-0.5 truncate" style="color: var(--text-secondary);">JazzCash / Easypaisa • Update in Settings</p>
+              </div>
+              <button onclick="openWalletModal('deposit')" class="px-3 py-2 rounded-xl btn-brand text-xs shrink-0">Submit TRX</button>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between px-0.5">
+            <h2 class="text-sm font-extrabold">Wallet Ledger History</h2>
+            <span class="text-[11px] font-medium" style="color: var(--text-secondary);">All Transactions</span>
+          </div>
+          <div id="ledgerListContainer" class="space-y-2.5"></div>
+        </section>
+
+        <!-- TAB 4: MY ACCOUNT & HISTORY (Right-Side Button for Users) -->
+        <section id="tab-my" class="hidden space-y-4">
+          <!-- UID Identity Hero Card -->
+          <div class="crate-gradient-card rounded-3xl p-4 space-y-3.5">
+            <div class="flex items-center justify-between gap-3">
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 shadow-md" style="background: var(--grad-brand);">
+                  <svg class="w-6 h-6 text-slate-950" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+                  </svg>
+                </div>
+                <div class="min-w-0">
+                  <span class="text-[10px] font-extrabold uppercase tracking-wider txt-orange block">Private Account ID</span>
+                  <div class="flex items-center gap-2 mt-0.5">
+                    <h2 id="myUidDisplay" class="text-lg font-extrabold tracking-tight tabular">UID: ------</h2>
+                    <button type="button" onclick="copyMyUid()" class="px-2 py-0.5 rounded-lg surface-soft text-[10px] font-extrabold">Copy</button>
+                  </div>
+                </div>
+              </div>
+              <span class="px-2.5 py-1 rounded-full text-[10px] font-extrabold badge-emerald shrink-0">Active</span>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2 pt-2.5 border-t" style="border-color: var(--border-subtle);">
+              <div class="surface-box rounded-2xl px-3 py-2">
+                <p class="text-[10px] font-semibold" style="color: var(--text-muted);">Available Balance</p>
+                <p id="myBalanceMini" class="text-sm font-extrabold tabular mt-0.5">Rs 0</p>
+              </div>
+              <div class="surface-box rounded-2xl px-3 py-2">
+                <p class="text-[10px] font-semibold" style="color: var(--text-muted);">Referral Code</p>
+                <div class="flex items-center justify-between gap-1 mt-0.5">
+                  <p id="myRefCodeDisplay" class="text-sm font-extrabold txt-orange tabular">TC------</p>
+                  <button type="button" onclick="copyMyRefCode()" class="text-[10px] font-extrabold txt-emerald">Copy</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Transactions Block -->
+          <div class="surface-box rounded-3xl overflow-hidden">
+            <div class="px-4 pt-3.5 pb-1.5">
+              <h3 class="text-xs font-extrabold tracking-wide">Transactions</h3>
+            </div>
+            <div class="divide-y" style="border-color: var(--border-subtle);">
+              <button type="button" onclick="openHistoryModal('sell')" class="my-menu-row">
+                <div class="flex items-center gap-3 min-w-0">
+                  <div class="my-menu-icon" style="background-color: var(--accent-emerald-bg); color: var(--accent-emerald);">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/></svg>
+                  </div>
+                  <div class="min-w-0">
+                    <p class="text-sm font-bold leading-tight">Sell History</p>
+                    <p class="text-[11px] mt-0.5" style="color: var(--text-muted);">Withdrawals &amp; settled +3% payouts</p>
+                  </div>
+                </div>
+                <svg class="w-4 h-4 shrink-0" style="color: var(--text-muted);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m9 18 6-6-6-6"/></svg>
+              </button>
+
+              <button type="button" onclick="openHistoryModal('buy')" class="my-menu-row" style="border-color: var(--border-subtle);">
+                <div class="flex items-center gap-3 min-w-0">
+                  <div class="my-menu-icon" style="background-color: var(--accent-blue-bg); color: var(--accent-blue);">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>
+                  </div>
+                  <div class="min-w-0">
+                    <p class="text-sm font-bold leading-tight">Buy History</p>
+                    <p class="text-[11px] mt-0.5" style="color: var(--text-muted);">All booked crate lots &amp; cycles</p>
+                  </div>
+                </div>
+                <svg class="w-4 h-4 shrink-0" style="color: var(--text-muted);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m9 18 6-6-6-6"/></svg>
+              </button>
+
+              <button type="button" onclick="openHistoryModal('recharge')" class="my-menu-row" style="border-color: var(--border-subtle);">
+                <div class="flex items-center gap-3 min-w-0">
+                  <div class="my-menu-icon" style="background-color: var(--accent-orange-bg); color: var(--accent-orange);">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                  </div>
+                  <div class="min-w-0">
+                    <p class="text-sm font-bold leading-tight">Recharge History</p>
+                    <p class="text-[11px] mt-0.5" style="color: var(--text-muted);">Wallet deposits &amp; TRX approvals</p>
+                  </div>
+                </div>
+                <svg class="w-4 h-4 shrink-0" style="color: var(--text-muted);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m9 18 6-6-6-6"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- Rewards & Team Block -->
+          <div class="surface-box rounded-3xl overflow-hidden">
+            <div class="px-4 pt-3.5 pb-1.5">
+              <h3 class="text-xs font-extrabold tracking-wide">Rewards &amp; Team</h3>
+            </div>
+            <div class="divide-y" style="border-color: var(--border-subtle);">
+              <button type="button" onclick="openTeamModal()" class="my-menu-row">
+                <div class="flex items-center gap-3 min-w-0">
+                  <div class="my-menu-icon" style="background-color: var(--accent-indigo-bg); color: var(--accent-indigo);">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                  </div>
+                  <div class="min-w-0">
+                    <p class="text-sm font-bold leading-tight">My Team</p>
+                    <p class="text-[11px] mt-0.5" style="color: var(--text-muted);">Invited UIDs &amp; 10% profit rewards</p>
+                  </div>
+                </div>
+                <svg class="w-4 h-4 shrink-0" style="color: var(--text-muted);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m9 18 6-6-6-6"/></svg>
+              </button>
+
+              <button type="button" onclick="openInviteModal()" class="my-menu-row" style="border-color: var(--border-subtle);">
+                <div class="flex items-center gap-3 min-w-0">
+                  <div class="my-menu-icon" style="background-color: var(--accent-emerald-bg); color: var(--accent-emerald);">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
+                  </div>
+                  <div class="min-w-0">
+                    <p class="text-sm font-bold leading-tight">Invite Friends</p>
+                    <p class="text-[11px] mt-0.5" style="color: var(--text-muted);">Share optional referral code • Earn 10%</p>
+                  </div>
+                </div>
+                <svg class="w-4 h-4 shrink-0" style="color: var(--text-muted);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m9 18 6-6-6-6"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- Security Block -->
+          <div class="surface-box rounded-3xl overflow-hidden">
+            <div class="px-4 pt-3.5 pb-1.5">
+              <h3 class="text-xs font-extrabold tracking-wide">Security</h3>
+            </div>
+            <div class="divide-y" style="border-color: var(--border-subtle);">
+              <button type="button" onclick="openPasswordModal()" class="my-menu-row">
+                <div class="flex items-center gap-3 min-w-0">
+                  <div class="my-menu-icon" style="background-color: var(--accent-amber-bg); color: var(--accent-amber);">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></svg>
+                  </div>
+                  <div class="min-w-0">
+                    <p class="text-sm font-bold leading-tight">Modify password</p>
+                    <p class="text-[11px] mt-0.5" style="color: var(--text-muted);">Update your login password securely</p>
+                  </div>
+                </div>
+                <svg class="w-4 h-4 shrink-0" style="color: var(--text-muted);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m9 18 6-6-6-6"/></svg>
+              </button>
+
+              <button type="button" onclick="openTelegramModal()" class="my-menu-row" style="border-color: var(--border-subtle);">
+                <div class="flex items-center gap-3 min-w-0">
+                  <div class="my-menu-icon" style="background-color: var(--accent-sky-bg); color: var(--accent-sky);">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
+                  </div>
+                  <div class="min-w-0">
+                    <p class="text-sm font-bold leading-tight">Bind Telegram</p>
+                    <p id="myTelegramStatus" class="text-[11px] mt-0.5 truncate" style="color: var(--text-muted);">Not linked yet</p>
+                  </div>
+                </div>
+                <svg class="w-4 h-4 shrink-0" style="color: var(--text-muted);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m9 18 6-6-6-6"/></svg>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 5: ADMIN CONTROL PANEL -->
+        <section id="tab-admin" class="hidden space-y-4">
+          <div class="crate-gradient-card rounded-2xl p-4 space-y-3">
+            <div class="flex items-center justify-between gap-3">
+              <div class="min-w-0">
+                <span class="inline-block text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-md bg-orange-500 text-slate-950">Admin Control Center</span>
+                <h2 class="text-base font-extrabold mt-1.5 leading-snug">Batch Publish &amp; Settings</h2>
+                <p class="text-[11px] mt-0.5" style="color: var(--text-secondary);">Protected by Supabase RLS • Admin Only</p>
+              </div>
+              <div class="text-right shrink-0 pl-2">
+                <p class="text-[10px] font-bold uppercase leading-tight" style="color: var(--text-muted);">Pending<br/>Queue</p>
+                <p id="adminPendingBadge" class="text-2xl font-extrabold txt-orange tabular leading-none mt-1">0</p>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <button onclick="switchTab('tradedesk')" class="py-2 rounded-xl btn-brand text-xs">Open Trade Desk</button>
+              <button onclick="switchTab('my')" class="py-2 rounded-xl surface-box text-xs font-extrabold">My Profile / Security</button>
+            </div>
+          </div>
+
+          <div class="surface-box rounded-2xl p-4 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="text-xs font-extrabold uppercase tracking-wider txt-amber">Open Batches — Settle +3%</h3>
+              <span class="text-[10px] font-semibold" style="color: var(--text-muted);">Whole Batch Action</span>
+            </div>
+            <div id="adminBatchesContainer" class="space-y-2.5"></div>
+          </div>
+
+          <div class="surface-box rounded-2xl p-4 space-y-3.5">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="text-xs font-extrabold uppercase tracking-wider txt-emerald">Publish New Product Crate</h3>
+              <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full badge-emerald">Fixed +3%</span>
+            </div>
+            <form id="createCrateForm" onsubmit="handleCreateCrate(event)" class="space-y-3">
+              <div class="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label class="field-label">Batch Code</label>
+                  <input id="newCrateCode" type="text" required placeholder="e.g. TC-701" class="pro-input" />
+                </div>
+                <div>
+                  <label class="field-label">Product Icon</label>
+                  <select id="newCrateIcon" class="pro-input">
+                    <option value="laptop">Laptop Stand</option>
+                    <option value="dock">Magnetic Dock</option>
+                    <option value="lightbar">Screen Light Bar</option>
+                    <option value="flask">LED Smart Flask</option>
+                    <option value="wallet">RFID Organizer</option>
+                    <option value="cubes">Travel Cubes</option>
+                    <option value="foamer">Handheld Foamer</option>
+                    <option value="canister">Airtight Canisters</option>
+                    <option value="ledstrip">Motion LED Strip</option>
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label class="field-label">Crate Product Name</label>
+                <input id="newCrateTitle" type="text" required placeholder="e.g. AeroGrip Stand Pro" class="pro-input" />
+              </div>
+
+              <div>
+                <label class="field-label">Crate Lot Price (+3% Auto Return)</label>
+                <select id="newCrateTier" onchange="toggleCustomPriceInput()" class="pro-input">
+                  <option value="1000">Rs 1,000 (+Rs 30)</option>
+                  <option value="1500">Rs 1,500 (+Rs 45)</option>
+                  <option value="2000">Rs 2,000 (+Rs 60)</option>
+                  <option value="2500">Rs 2,500 (+Rs 75)</option>
+                  <option value="3000">Rs 3,000 (+Rs 90)</option>
+                  <option value="3500">Rs 3,500 (+Rs 105)</option>
+                  <option value="4000">Rs 4,000 (+Rs 120)</option>
+                  <option value="10000">Rs 10,000 (+Rs 300)</option>
+                  <option value="50000">Rs 50,000 (+Rs 1,500)</option>
+                  <option value="custom">Custom Price (+3%)</option>
+                </select>
+              </div>
+
+              <div id="customPriceWrapper" class="hidden">
+                <label class="field-label txt-amber">Custom Crate Lot Price (PKR)</label>
+                <input id="newCrateCustomPrice" type="number" min="100" step="1" placeholder="e.g. 1800 or 7500" class="pro-input tabular" />
+              </div>
+
+              <!-- Flexible Cycle Timer (Starts from 1 Minute!) -->
+              <div class="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label class="field-label">Cycle Time (Min 1)</label>
+                  <input id="newCrateCycleValue" type="number" min="1" max="999" value="1" required class="pro-input tabular" />
+                </div>
+                <div>
+                  <label class="field-label">Time Unit</label>
+                  <select id="newCrateCycleUnit" class="pro-input">
+                    <option value="minutes">Minutes</option>
+                    <option value="hours">Hours</option>
+                    <option value="days">Days</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label class="field-label">Total Slots</label>
+                  <input id="newCrateSlots" type="number" min="1" max="500" value="25" required class="pro-input tabular" />
+                </div>
+                <div>
+                  <label class="field-label">Max / UID (0 = No Limit)</label>
+                  <input id="newCrateMaxPerUser" type="number" min="0" max="50" value="1" required class="pro-input tabular" />
+                </div>
+              </div>
+
+              <div class="surface-soft rounded-xl px-3.5 py-2.5 flex items-center justify-between gap-3">
+                <div>
+                  <p class="text-xs font-extrabold">Auto-Settle on Timer End</p>
+                  <p class="text-[10px]" style="color: var(--text-muted);">OFF = Admin 1-Click Approval in Trade Desk</p>
+                </div>
+                <label class="tc-switch">
+                  <input id="newCrateAutoSettle" type="checkbox" />
+                  <span class="tc-slider"></span>
+                </label>
+              </div>
+
+              <div>
+                <label class="field-label">Category</label>
+                <select id="newCrateCategory" class="pro-input">
+                  <option value="Desk & Workspace">Desk &amp; Workspace</option>
+                  <option value="Hydration & Carry">Hydration &amp; Carry</option>
+                  <option value="Home & Kitchen">Home &amp; Kitchen</option>
+                </select>
+              </div>
+
+              <button type="submit" class="w-full py-3 rounded-xl btn-brand text-xs tracking-wide">
+                Publish Live Crate Batch
+              </button>
+            </form>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- FIXED BOTTOM NAVIGATION BAR (5 Balanced Tabs for Users & Admin) -->
+    <nav id="bottomNav" class="hidden bottom-nav-bar">
+      <div id="navGrid" class="grid grid-cols-5 gap-1">
+        <button onclick="switchTab('home')" id="nav-home" class="nav-btn is-active">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          <span class="text-[10px] font-bold">Home</span>
+        </button>
+
+        <button onclick="switchTab('crates')" id="nav-crates" class="nav-btn">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
+          <span class="text-[10px] font-bold">Crates</span>
+        </button>
+
+        <!-- Regular User Tab 3: My Orders -->
+        <button onclick="switchTab('orders')" id="nav-orders" class="nav-btn">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          <span class="text-[10px] font-bold">Orders</span>
+        </button>
+
+        <!-- Admin Tab 3: Unified Trade Desk -->
+        <button onclick="switchTab('tradedesk')" id="nav-tradedesk" class="hidden nav-btn">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+          <span class="text-[10px] font-bold">Trade Desk</span>
+        </button>
+
+        <button onclick="switchTab('wallet')" id="nav-wallet" class="nav-btn">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg>
+          <span class="text-[10px] font-bold">Wallet</span>
+        </button>
+
+        <!-- Regular User Tab 5 (Right Side): My -->
+        <button onclick="switchTab('my')" id="nav-my" class="nav-btn">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          <span class="text-[10px] font-bold">My</span>
+        </button>
+
+        <!-- Admin Tab 5 (Right Side): Admin -->
+        <button onclick="switchTab('admin')" id="nav-admin" class="hidden nav-btn">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          <span class="text-[10px] font-bold">Admin</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- BOOK ORDER MODAL -->
+    <div id="orderModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-end sm:items-center justify-center p-4">
+      <div class="surface-box w-full max-w-[420px] rounded-3xl p-5 space-y-4">
+        <div class="flex items-start justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <div id="modalProductIcon" class="w-12 h-12 rounded-2xl flex items-center justify-center shrink-0" style="background: var(--grad-brand);"></div>
+            <div class="min-w-0">
+              <span id="modalCrateCode" class="text-[10px] font-extrabold uppercase tracking-wider txt-orange">TC-000</span>
+              <h3 id="modalCrateTitle" class="text-base font-extrabold leading-snug truncate">Product Crate</h3>
+            </div>
+          </div>
+          <button onclick="closeOrderModal()" class="w-8 h-8 rounded-xl surface-soft flex items-center justify-center text-sm font-bold shrink-0">✕</button>
+        </div>
+
+        <div class="crate-gradient-card rounded-2xl p-4 space-y-2.5">
+          <div class="flex justify-between text-xs">
+            <span style="color: var(--text-secondary);">Crate Lot Principal</span>
+            <span id="modalPrincipal" class="font-extrabold tabular">Rs 1,000</span>
+          </div>
+          <div class="flex justify-between text-xs">
+            <span style="color: var(--text-secondary);">Fixed Settlement Return (+3%)</span>
+            <span id="modalProfit" class="font-extrabold txt-emerald tabular">+Rs 30</span>
+          </div>
+          <div class="flex justify-between text-xs">
+            <span style="color: var(--text-secondary);">Cycle Duration</span>
+            <span id="modalCycle" class="font-bold">1 min</span>
+          </div>
+          <div class="flex justify-between text-xs">
+            <span style="color: var(--text-secondary);">Settlement Mode</span>
+            <span id="modalSettleMode" class="font-bold txt-orange">Admin 1-Click</span>
+          </div>
+          <div class="pt-2.5 border-t flex justify-between items-center" style="border-color: var(--border-subtle);">
+            <span class="text-xs font-extrabold">Total Payout on Settlement</span>
+            <span id="modalPayout" class="text-lg font-extrabold brand-text-grad tabular">Rs 1,030</span>
+          </div>
+        </div>
+
+        <p class="text-[11px] leading-relaxed" style="color: var(--text-secondary);">
+          Pure Order-Batch Mode: Zero physical delivery. Principal locks until cycle timer completes and settles.
+        </p>
+
+        <button id="confirmOrderBtn" onclick="confirmBookOrder()" class="w-full py-3 rounded-2xl btn-brand text-sm">
+          Confirm &amp; Lock Crate Order
+        </button>
+      </div>
+    </div>
+
+    <!-- DEPOSIT / WITHDRAW MODAL -->
+    <div id="walletModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-end sm:items-center justify-center p-4">
+      <div class="surface-box w-full max-w-[420px] rounded-3xl p-5 space-y-4">
+        <div class="flex items-center justify-between">
+          <h3 id="walletModalTitle" class="text-base font-extrabold">Deposit Funds</h3>
+          <button onclick="closeWalletModal()" class="w-8 h-8 rounded-xl surface-soft flex items-center justify-center text-sm font-bold">✕</button>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2">
+          <button type="button" onclick="setWalletAmount(1000)" class="py-2 rounded-xl surface-soft text-xs font-extrabold">Rs 1,000</button>
+          <button type="button" onclick="setWalletAmount(2500)" class="py-2 rounded-xl surface-soft text-xs font-extrabold">Rs 2,500</button>
+          <button type="button" onclick="setWalletAmount(5000)" class="py-2 rounded-xl surface-soft text-xs font-extrabold">Rs 5,000</button>
+        </div>
+
+        <form onsubmit="handleWalletSubmit(event)" class="space-y-3">
+          <div>
+            <label class="field-label">Amount (PKR • Preset or Custom)</label>
+            <input id="walletAmountInput" type="number" min="100" step="1" required placeholder="e.g. 1500 or 2500" class="pro-input tabular" />
+          </div>
+          <div>
+            <label id="walletRefLabel" class="field-label">TRX / Payment Reference ID</label>
+            <input id="walletRefInput" type="text" required placeholder="e.g. JC-98234120" class="pro-input" />
+          </div>
+          <button id="walletSubmitBtn" type="submit" class="w-full py-3 rounded-2xl btn-brand text-sm">Submit Request</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- HISTORY MODAL (Sell / Buy / Recharge History) -->
+    <div id="historyModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-end sm:items-center justify-center p-4">
+      <div class="surface-box w-full max-w-[420px] max-h-[82dvh] rounded-3xl p-5 flex flex-col gap-3">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h3 id="historyModalTitle" class="text-base font-extrabold">History</h3>
+            <p id="historyModalSub" class="text-[11px]" style="color: var(--text-secondary);">Recent records</p>
+          </div>
+          <button onclick="closeModal('historyModal')" class="w-8 h-8 rounded-xl surface-soft flex items-center justify-center text-sm font-bold">✕</button>
+        </div>
+        <div id="historyModalList" class="overflow-y-auto space-y-2.5 pr-0.5 flex-1"></div>
+      </div>
+    </div>
+
+    <!-- MY TEAM MODAL -->
+    <div id="teamModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-end sm:items-center justify-center p-4">
+      <div class="surface-box w-full max-w-[420px] max-h-[82dvh] rounded-3xl p-5 flex flex-col gap-3.5">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h3 class="text-base font-extrabold">My Team</h3>
+            <p class="text-[11px]" style="color: var(--text-secondary);">Direct invites (UID-only) • 10% profit share</p>
+          </div>
+          <button onclick="closeModal('teamModal')" class="w-8 h-8 rounded-xl surface-soft flex items-center justify-center text-sm font-bold">✕</button>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2 text-center">
+          <div class="surface-soft rounded-2xl p-2.5">
+            <p class="text-[10px] font-bold" style="color: var(--text-muted);">Members</p>
+            <p id="teamCountVal" class="text-base font-extrabold tabular mt-0.5">0</p>
+          </div>
+          <div class="surface-soft rounded-2xl p-2.5">
+            <p class="text-[10px] font-bold" style="color: var(--text-muted);">Settled Lots</p>
+            <p id="teamOrdersVal" class="text-base font-extrabold tabular mt-0.5">0</p>
+          </div>
+          <div class="surface-soft rounded-2xl p-2.5">
+            <p class="text-[10px] font-bold" style="color: var(--text-muted);">My Reward</p>
+            <p id="teamCommVal" class="text-base font-extrabold txt-emerald tabular mt-0.5">Rs 0</p>
+          </div>
+        </div>
+
+        <div id="teamListContainer" class="overflow-y-auto space-y-2.5 flex-1"></div>
+      </div>
+    </div>
+
+    <!-- INVITE FRIENDS MODAL -->
+    <div id="inviteModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-end sm:items-center justify-center p-4">
+      <div class="surface-box w-full max-w-[420px] rounded-3xl p-5 space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <h3 class="text-base font-extrabold">Invite Friends</h3>
+            <p class="text-[11px]" style="color: var(--text-secondary);">Earn 10% of your friend's settled +3% profit</p>
+          </div>
+          <button onclick="closeModal('inviteModal')" class="w-8 h-8 rounded-xl surface-soft flex items-center justify-center text-sm font-bold">✕</button>
+        </div>
+
+        <div class="crate-gradient-card rounded-2xl p-4 text-center space-y-2">
+          <p class="text-[10px] font-extrabold uppercase tracking-wider" style="color: var(--text-secondary);">Your Optional Referral Code</p>
+          <p id="inviteCodeText" class="text-2xl font-extrabold tracking-widest brand-text-grad tabular">TC------</p>
+          <p class="text-[11px]" style="color: var(--text-secondary);">Example: Friend books Rs 10,000 lot (+Rs 300 profit) → You earn +Rs 30 automatically.</p>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <button type="button" onclick="copyMyRefCode()" class="py-2.5 rounded-xl btn-brand text-xs">Copy Code</button>
+          <button type="button" onclick="shareInviteText()" class="py-2.5 rounded-xl surface-soft text-xs font-extrabold">Share Invite</button>
+        </div>
+
+        <div id="bindSponsorBox" class="hidden pt-3 border-t space-y-2" style="border-color: var(--border-subtle);">
+          <label class="field-label">Have a Friend's Referral Code? (Optional, 1-Time)</label>
+          <div class="flex gap-2">
+            <input id="bindSponsorInput" type="text" placeholder="Enter code e.g. TC104829" class="pro-input uppercase" />
+            <button id="bindSponsorBtn" type="button" onclick="handleBindSponsor()" class="px-4 rounded-xl btn-brand text-xs shrink-0">Apply</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODIFY PASSWORD MODAL -->
+    <div id="passwordModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-end sm:items-center justify-center p-4">
+      <div class="surface-box w-full max-w-[420px] rounded-3xl p-5 space-y-4">
+        <div class="flex items-center justify-between">
+          <h3 class="text-base font-extrabold">Modify Password</h3>
+          <button onclick="closeModal('passwordModal')" class="w-8 h-8 rounded-xl surface-soft flex items-center justify-center text-sm font-bold">✕</button>
+        </div>
+        <form onsubmit="handlePasswordUpdate(event)" class="space-y-3">
+          <div>
+            <label class="field-label">New Password (Min 6 chars)</label>
+            <input id="newPassInput" type="password" required minlength="6" placeholder="••••••••" class="pro-input" />
+          </div>
+          <div>
+            <label class="field-label">Confirm New Password</label>
+            <input id="confirmPassInput" type="password" required minlength="6" placeholder="••••••••" class="pro-input" />
+          </div>
+          <button id="updatePassBtn" type="submit" class="w-full py-3 rounded-2xl btn-brand text-sm">Update Password</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- BIND TELEGRAM MODAL -->
+    <div id="telegramModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-end sm:items-center justify-center p-4">
+      <div class="surface-box w-full max-w-[420px] rounded-3xl p-5 space-y-4">
+        <div class="flex items-center justify-between">
+          <h3 class="text-base font-extrabold">Bind Telegram</h3>
+          <button onclick="closeModal('telegramModal')" class="w-8 h-8 rounded-xl surface-soft flex items-center justify-center text-sm font-bold">✕</button>
+        </div>
+        <form onsubmit="handleTelegramSave(event)" class="space-y-3">
+          <div>
+            <label class="field-label">Telegram Username</label>
+            <input id="telegramHandleInput" type="text" placeholder="@username" class="pro-input" />
+          </div>
+          <button id="saveTelegramBtn" type="submit" class="w-full py-3 rounded-2xl btn-brand text-sm">Save Telegram Handle</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- TOAST NOTIFICATION -->
+    <div id="toast" class="hidden fixed top-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-2xl bg-slate-900 text-white border border-orange-500/40 text-xs font-bold shadow-2xl max-w-[90%] text-center"></div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. SUPABASE & WHATSAPP OTP SERVER CONFIGURATION
+    // =========================================================================
+    const SUPABASE_URL = 'https://prlqlaailpguduvoogtq.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_gXzFDoTygU1e_IkdSDG_jA_T4ss5y34';
+    const OTP_SERVER_URL = 'https://tradecrate.onrender.com';
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    const PRESET_CRATE_PRICES = [1000, 1500, 2000, 2500, 3000, 3500, 4000, 10000, 50000];
+
+    function normalizePKPhone(raw) {
+      let digits = String(raw || '').replace(/\D/g, '');
+      if (digits.startsWith('0')) digits = '92' + digits.slice(1);
+      if (!digits.startsWith('92')) digits = '92' + digits;
+      return digits;
+    }
+
+    function phoneToInternalEmail(raw) {
+      const val = String(raw || '').trim();
+      if (val.includes('@')) return val.toLowerCase();
+      return `tc${normalizePKPhone(val)}@gmail.com`;
+    }
+
+    // =========================================================================
+    // 2. PRODUCT-SHAPED CUSTOM VECTOR SVG ICONS
+    // =========================================================================
+    const PRODUCT_ICONS = {
+      laptop: `<svg class="w-6 h-6 text-slate-950" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h12l4 9H8z"/><path d="M2 19h20"/><path d="m14 14-3 5"/><path d="m8 14-2 5"/></svg>`,
+      dock: `<svg class="w-6 h-6 text-slate-950" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="14" width="18" height="5" rx="2"/><path d="M7 14V7a2 2 0 0 1 4 0v7"/><path d="M15 14V9a2 2 0 0 1 4 0v5"/><circle cx="9" cy="6" r="1"/><circle cx="17" cy="8" r="1"/></svg>`,
+      lightbar: `<svg class="w-6 h-6 text-slate-950" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="4" rx="2"/><path d="M10 10v3h4v-3"/><path d="m6 14-2 4"/><path d="M12 15v4"/><path d="m18 14 2 4"/></svg>`,
+      flask: `<svg class="w-6 h-6 text-slate-950" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M7 6h10l1 13a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L7 6z"/><path d="M10 11h4"/></svg>`,
+      wallet: `<svg class="w-6 h-6 text-slate-950" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="6" width="14" height="14" rx="2"/><path d="M8 6V3h10v11h-3"/><circle cx="13" cy="13" r="1.5"/></svg>`,
+      cubes: `<svg class="w-6 h-6 text-slate-950" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="8" height="7" rx="1.5"/><rect x="13" y="4" width="8" height="7" rx="1.5"/><rect x="3" y="13" width="18" height="7" rx="1.5"/><path d="M7 13v7"/></svg>`,
+      foamer: `<svg class="w-6 h-6 text-slate-950" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="10" y="2" width="4" height="8" rx="2"/><path d="M12 10v8"/><ellipse cx="12" cy="19.5" rx="3.5" ry="2"/></svg>`,
+      canister: `<svg class="w-6 h-6 text-slate-950" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="4" rx="1.5"/><path d="M6 8h12v11a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V8z"/><path d="M9 12h6"/></svg>`,
+      ledstrip: `<svg class="w-6 h-6 text-slate-950" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h12a3 3 0 0 1 0 6H8a3 3 0 0 0 0 6h12"/><circle cx="7" cy="7" r="1"/><circle cx="13" cy="7" r="1"/><circle cx="11" cy="13" r="1"/><circle cx="16" cy="19" r="1"/></svg>`
+    };
+
+    // =========================================================================
+    // 3. APP STATE & HELPERS
+    // =========================================================================
+    let appState = {
+      theme: localStorage.getItem('tc_theme') || 'dark',
+      authMode: 'login',
+      otpRequested: false,
+      sessionUser: null,
+      profile: null,
+      uidMap: {},
+      batches: [],
+      orders: [],
+      ledger: [],
+      activeTab: 'home',
+      selectedCategory: 'All',
+      orderFilter: 'all',
+      tradeDeskFilter: 'all',
+      selectedBatch: null,
+      walletModalMode: 'deposit',
+      lastAutoClaimTs: 0
+    };
+
+    const formatPKR = (num) => 'Rs ' + Number(num || 0).toLocaleString('en-PK', { maximumFractionDigits: 0 });
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.add('hidden'), 3200);
+    }
+
+    function copyText(text, label = 'Copied') {
+      if (!text) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(`${label}: ${text}`)).catch(() => fallbackCopy(text, label));
+      } else {
+        fallbackCopy(text, label);
+      }
+    }
+
+    function fallbackCopy(text, label) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      try { document.execCommand('copy'); showToast(`${label}: ${text}`); } catch (_) {}
+      document.body.removeChild(ta);
+    }
+
+    function copyMyUid() {
+      if (appState.profile && appState.profile.uid) copyText(appState.profile.uid, 'UID Copied');
+    }
+
+    function copyMyRefCode() {
+      if (appState.profile && appState.profile.referral_code) copyText(appState.profile.referral_code, 'Referral Code Copied');
+    }
+
+    function getUidLabel(userId) {
+      if (appState.profile && appState.profile.id === userId && appState.profile.uid) return appState.profile.uid;
+      if (appState.uidMap[userId] && appState.uidMap[userId].uid) return appState.uidMap[userId].uid;
+      return String(userId || '------').slice(0, 6).toUpperCase();
+    }
+
+    function formatCycleLabel(cycleMinutes, cycleDays) {
+      const mins = Number(cycleMinutes || (Number(cycleDays || 3) * 1440));
+      if (mins < 60) return `${mins} min`;
+      if (mins < 1440) {
+        const h = Math.floor(mins / 60);
+        const m = mins % 60;
+        return m ? `${h}h ${m}m` : `${h} hr${h > 1 ? 's' : ''}`;
+      }
+      const d = Math.round((mins / 1440) * 10) / 10;
+      return `${d} day${d === 1 ? '' : 's'}`;
+    }
+
+    function getCountdownInfo(unlockAt) {
+      if (!unlockAt) return { ready: true, text: 'Ready to Settle' };
+      const diffMs = new Date(unlockAt).getTime() - Date.now();
+      if (diffMs <= 0) return { ready: true, text: 'Ready to Settle' };
+      const totalSec = Math.ceil(diffMs / 1000);
+      const days = Math.floor(totalSec / 86400);
+      const hrs = Math.floor((totalSec % 86400) / 3600);
+      const mins = Math.floor((totalSec % 3600) / 60);
+      const secs = totalSec % 60;
+      if (days > 0) return { ready: false, text: `${days}d ${hrs}h left` };
+      if (hrs > 0) return { ready: false, text: `${hrs}h ${String(mins).padStart(2, '0')}m left` };
+      return { ready: false, text: `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')} left` };
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.add('hidden');
+    }
+
+    function toggleCustomPriceInput() {
+      const tierVal = document.getElementById('newCrateTier').value;
+      const wrapper = document.getElementById('customPriceWrapper');
+      const input = document.getElementById('newCrateCustomPrice');
+      const isCustom = tierVal === 'custom';
+      wrapper.classList.toggle('hidden', !isCustom);
+      input.required = isCustom;
+      if (isCustom) input.focus();
+    }
+
+    // =========================================================================
+    // 4. THEME ENGINE
+    // =========================================================================
+    function applyTheme(theme) {
+      appState.theme = theme;
+      localStorage.setItem('tc_theme', theme);
+      document.documentElement.setAttribute('data-theme', theme);
+      document.getElementById('sunIcon').classList.toggle('hidden', theme !== 'dark');
+      document.getElementById('moonIcon').classList.toggle('hidden', theme === 'dark');
+    }
+
+    function toggleTheme() {
+      applyTheme(appState.theme === 'dark' ? 'light' : 'dark');
+    }
+
+    // =========================================================================
+    // 5. AUTHENTICATION (MOBILE + OPTIONAL REFERRAL + WHATSAPP OTP)
+    // =========================================================================
+    function setAuthMode(mode) {
+      appState.authMode = mode;
+      appState.otpRequested = false;
+      const isSignup = mode === 'signup';
+
+      document.getElementById('loginForm').classList.toggle('hidden', isSignup);
+      document.getElementById('signupForm').classList.toggle('hidden', !isSignup);
+      document.getElementById('otpSection').classList.add('hidden');
+      document.getElementById('signupActionBtn').textContent = 'Get WhatsApp OTP';
+
+      const loginBtn = document.getElementById('authTabLogin');
+      const signupBtn = document.getElementById('authTabSignup');
+      loginBtn.className = isSignup ? 'py-2 rounded-xl text-xs font-bold' : 'py-2 rounded-xl text-xs font-extrabold btn-brand';
+      loginBtn.style.color = isSignup ? 'var(--text-secondary)' : '';
+      signupBtn.className = isSignup ? 'py-2 rounded-xl text-xs font-extrabold btn-brand' : 'py-2 rounded-xl text-xs font-bold';
+      signupBtn.style.color = isSignup ? '' : 'var(--text-secondary)';
+    }
+
+    async function handleLoginSubmit(e) {
+      e.preventDefault();
+      const rawId = document.getElementById('loginIdentifier').value.trim();
+      const password = document.getElementById('loginPassword').value;
+      const email = phoneToInternalEmail(rawId);
+
+      const btn = document.getElementById('loginSubmitBtn');
+      btn.disabled = true;
+      btn.textContent = 'Signing in...';
+
+      try {
+        const { data, error } = await sb.auth.signInWithPassword({ email, password });
+        if (error) throw error;
+        if (data.user) {
+          appState.sessionUser = data.user;
+          await refreshAllData();
+        }
+        showToast('Signed in successfully');
+      } catch (err) {
+        showToast(err.message || 'Invalid mobile number or password');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Sign In to TradeCrate';
+      }
+    }
+
+    async function requestWhatsAppOtp() {
+      const phoneRaw = document.getElementById('signupPhone').value.trim();
+      const phone = normalizePKPhone(phoneRaw);
+      if (phone.length < 11) {
+        showToast('Valid WhatsApp number daalein (e.g. 03001234567)');
+        return false;
+      }
+
+      const btn = document.getElementById('signupActionBtn');
+      btn.disabled = true;
+      btn.textContent = 'Sending WhatsApp OTP...';
+
+      try {
+        const resp = await fetch(`${OTP_SERVER_URL}/send-otp`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ phone, channel: 'whatsapp' })
+        });
+        const data = await resp.json();
+        if (!resp.ok || !data.ok) throw new Error(data.error || 'OTP server error');
+
+        appState.otpRequested = true;
+        document.getElementById('otpSection').classList.remove('hidden');
+        btn.textContent = 'Verify OTP & Create Account';
+        showToast(data.message || 'Aapke WhatsApp par OTP bhej diya gaya hai');
+        return true;
+      } catch (err) {
+        showToast('WhatsApp OTP Error: ' + (err.message || 'Check server'));
+        btn.textContent = appState.otpRequested ? 'Verify OTP & Create Account' : 'Get WhatsApp OTP';
+        return false;
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function handleSignupStep(e) {
+      e.preventDefault();
+      if (!appState.otpRequested) {
+        await requestWhatsAppOtp();
+        return;
+      }
+
+      const phone = normalizePKPhone(document.getElementById('signupPhone').value.trim());
+      const password = document.getElementById('signupPassword').value;
+      const refCode = document.getElementById('signupReferralCode').value.trim().toUpperCase();
+      const otp = document.getElementById('signupOtpInput').value.trim();
+
+      if (otp.length !== 6) {
+        showToast('WhatsApp par mila 6-digit OTP code daalein');
+        return;
+      }
+
+      const btn = document.getElementById('signupActionBtn');
+      btn.disabled = true;
+      btn.textContent = 'Verifying OTP...';
+
+      try {
+        const vResp = await fetch(`${OTP_SERVER_URL}/verify-otp`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ phone, otp })
+        });
+        const vData = await vResp.json();
+        if (!vResp.ok || !vData.ok) throw new Error(vData.error || 'Ghalat OTP code');
+
+        btn.textContent = 'Creating Account...';
+        const internalEmail = `tc${phone}@gmail.com`;
+        if (refCode) localStorage.setItem('tc_pending_ref', refCode);
+
+        const { data, error } = await sb.auth.signUp({
+          email: internalEmail,
+          password,
+          options: { data: { full_name: 'Member', contact_phone: `+${phone}` } }
+        });
+        if (error) throw error;
+
+        if (data.user && data.session) {
+          await sb.from('app_users').upsert({
+            id: data.user.id,
+            email: internalEmail,
+            full_name: 'Member',
+            contact_phone: `+${phone}`,
+            role: 'user',
+            wallet_balance: 0,
+            locked_balance: 0,
+            account_status: 'active'
+          }, { onConflict: 'id' });
+
+          if (refCode) {
+            await sb.rpc('apply_referral_code', { p_code: refCode });
+            localStorage.removeItem('tc_pending_ref');
+          }
+          showToast('Account verified! Your private UID is ready.');
+        } else {
+          showToast('Account created! Ab Mobile Number + Password se Sign In karein.');
+          setAuthMode('login');
+        }
+      } catch (err) {
+        showToast(err.message || 'Verification failed');
+        btn.textContent = 'Verify OTP & Create Account';
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function handleSignOut() {
+      await sb.auth.signOut();
+      appState.sessionUser = null;
+      appState.profile = null;
+      appState.uidMap = {};
+      stopOfferTimer();
+      stopLiveTicker();
+      updateShellVisibility();
+      showToast('Signed out');
+    }
+
+    function isAdminUser() {
+      return Boolean(appState.profile && appState.profile.role === 'admin');
+    }
+
+    function updateShellVisibility() {
+      const loggedIn = Boolean(appState.sessionUser && appState.profile);
+      const admin = isAdminUser();
+
+      document.getElementById('authScreen').classList.toggle('hidden', loggedIn);
+      document.getElementById('appContainer').classList.toggle('hidden', !loggedIn);
+      document.getElementById('bottomNav').classList.toggle('hidden', !loggedIn);
+      document.getElementById('logoutBtn').classList.toggle('hidden', !loggedIn);
+
+      const adminHdr = document.getElementById('adminHeaderBtn');
+      adminHdr.classList.toggle('hidden', !admin);
+      adminHdr.classList.toggle('inline-flex', admin);
+
+      // Clean 5-tab bar:
+      // User:  Home | Crates | Orders     | Wallet | My
+      // Admin: Home | Crates | Trade Desk | Wallet | Admin
+      document.getElementById('nav-orders').classList.toggle('hidden', admin);
+      document.getElementById('nav-my').classList.toggle('hidden', admin);
+      document.getElementById('nav-tradedesk').classList.toggle('hidden', !admin);
+      document.getElementById('nav-admin').classList.toggle('hidden', !admin);
+
+      if (loggedIn) {
+        if (!admin && (appState.activeTab === 'admin' || appState.activeTab === 'tradedesk')) {
+          switchTab('home');
+        } else if (admin && appState.activeTab === 'orders') {
+          switchTab('tradedesk');
+        } else {
+          switchTab(appState.activeTab);
+        }
+      }
+    }
+
+    // =========================================================================
+    // 6. DATA SYNC FROM SUPABASE
+    // =========================================================================
+    async function refreshAllData(notify = false, skipAutoClaim = false) {
+      if (!appState.sessionUser) return;
+
+      let { data: prof, error: profErr } = await sb
+        .from('app_users')
+        .select('*')
+        .eq('id', appState.sessionUser.id)
+        .maybeSingle();
+
+      if (profErr) {
+        showToast('Profile sync error: ' + profErr.message);
+        return;
+      }
+
+      if (!prof) {
+        const meta = appState.sessionUser.user_metadata || {};
+        const fallbackRole = appState.sessionUser.email === 'admin@tradecrate.local' ? 'admin' : 'user';
+        const { data: createdProf, error: createErr } = await sb
+          .from('app_users')
+          .upsert({
+            id: appState.sessionUser.id,
+            email: appState.sessionUser.email,
+            full_name: 'Member',
+            contact_phone: meta.contact_phone || null,
+            role: fallbackRole,
+            wallet_balance: 0,
+            locked_balance: 0,
+            account_status: 'active'
+          }, { onConflict: 'id' })
+          .select('*')
+          .maybeSingle();
+
+        if (createErr) {
+          showToast('Profile create error: ' + createErr.message);
+          return;
+        }
+        prof = createdProf;
+      }
+
+      if (!prof) return;
+
+      // Apply pending optional referral code once if saved during signup
+      const pendingRef = localStorage.getItem('tc_pending_ref');
+      if (pendingRef && !prof.referred_by) {
+        await sb.rpc('apply_referral_code', { p_code: pendingRef });
+        localStorage.removeItem('tc_pending_ref');
+        const reProf = await sb.from('app_users').select('*').eq('id', appState.sessionUser.id).maybeSingle();
+        if (reProf.data) prof = reProf.data;
+      }
+
+      // Claim any auto-settle orders whose timer finished
+      if (!skipAutoClaim) {
+        const claimRes = await sb.rpc('claim_auto_settled_orders');
+        if (claimRes && Number(claimRes.data) > 0) {
+          showToast(`Auto-settled ${claimRes.data} lot(s)! +3% credited.`);
+          const reProf2 = await sb.from('app_users').select('*').eq('id', appState.sessionUser.id).maybeSingle();
+          if (reProf2.data) prof = reProf2.data;
+        }
+      }
+
+      appState.profile = prof;
+      updateShellVisibility();
+
+      const queries = [
+        sb.from('supply_batches').select('*').order('created_at', { ascending: false }),
+        sb.from('lot_orders').select('*, supply_batches(batch_code, title, icon_key, cycle_days, cycle_minutes, auto_settle)').order('created_at', { ascending: false }),
+        sb.from('ledger_entries').select('*').order('created_at', { ascending: false })
+      ];
+      if (isAdminUser()) queries.push(sb.rpc('admin_get_uid_map'));
+
+      const results = await Promise.all(queries);
+      appState.batches = results[0].data || [];
+      appState.orders = results[1].data || [];
+      appState.ledger = results[2].data || [];
+
+      if (isAdminUser() && results[3] && Array.isArray(results[3].data)) {
+        const map = {};
+        results[3].data.forEach(u => { map[u.user_id] = u; });
+        appState.uidMap = map;
+      }
+
+      renderAll();
+      startLiveTicker();
+      if (notify) showToast('Synced with live database');
+    }
+
+    // =========================================================================
+    // 7. RENDERING FUNCTIONS
+    // =========================================================================
+    function renderAll() {
+      if (!appState.profile) return;
+
+      const uid = appState.profile.uid || '------';
+      const refCode = appState.profile.referral_code || ('TC' + uid);
+
+      document.getElementById('userGreeting').textContent = `UID: ${uid} • WALLET BALANCE`;
+      document.getElementById('walletBalanceDisplay').textContent = formatPKR(appState.profile.wallet_balance);
+      document.getElementById('lockedBalanceDisplay').textContent = formatPKR(appState.profile.locked_balance);
+
+      const myOrders = appState.orders.filter(o => o.user_id === appState.profile.id);
+      const totalEarned = myOrders
+        .filter(o => o.order_status === 'settled')
+        .reduce((acc, o) => acc + Number(o.profit_amount || 0), 0);
+      document.getElementById('earnedProfitDisplay').textContent = '+' + formatPKR(totalEarned);
+
+      // My Tab Summary
+      document.getElementById('myUidDisplay').textContent = `UID: ${uid}`;
+      document.getElementById('myBalanceMini').textContent = formatPKR(appState.profile.wallet_balance);
+      document.getElementById('myRefCodeDisplay').textContent = refCode;
+      document.getElementById('myTelegramStatus').textContent = appState.profile.telegram_handle
+        ? `Linked: ${appState.profile.telegram_handle}`
+        : 'Not linked yet';
+
+      renderCategoryPills();
+      renderCrates();
+      renderOrders();
+      renderLedger();
+      if (isAdminUser()) {
+        renderTradeDesk();
+        renderAdminPanel();
+      }
+    }
+
+    function renderCategoryPills() {
+      const cats = ['All', 'Desk & Workspace', 'Hydration & Carry', 'Home & Kitchen'];
+      const container = document.getElementById('categoryPills');
+      container.innerHTML = cats.map(c => {
+        const active = appState.selectedCategory === c;
+        return `<button onclick="selectCategory('${c}')" class="px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition ${active ? 'btn-brand' : 'surface-soft'}" style="${active ? '' : 'color: var(--text-secondary);'}">${c}</button>`;
+      }).join('');
+    }
+
+    function selectCategory(cat) {
+      appState.selectedCategory = cat;
+      renderCategoryPills();
+      renderCrates();
+    }
+
+    function renderCrates() {
+      const q = document.getElementById('crateSearchInput').value.trim().toLowerCase();
+      const tier = document.getElementById('tierFilterSelect').value;
+
+      const openBatches = appState.batches.filter(b => {
+        if (b.batch_status !== 'open') return false;
+        if (appState.selectedCategory !== 'All' && b.niche_category !== appState.selectedCategory) return false;
+        const priceNum = Number(b.lot_price);
+        if (tier === 'custom') {
+          if (PRESET_CRATE_PRICES.includes(priceNum)) return false;
+        } else if (tier !== 'all' && priceNum !== Number(tier)) {
+          return false;
+        }
+        if (q && !b.title.toLowerCase().includes(q) && !b.batch_code.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      document.getElementById('openCrateCount').textContent = `${openBatches.length} Crate${openBatches.length === 1 ? '' : 's'} Available`;
+
+      const container = document.getElementById('cratesListContainer');
+      if (!openBatches.length) {
+        container.innerHTML = `
+          <div class="surface-box rounded-3xl p-6 text-center space-y-1.5">
+            <p class="text-sm font-extrabold">No Open Crates Right Now</p>
+            <p class="text-xs" style="color: var(--text-secondary);">Check back soon or adjust your category/price filter.</p>
+          </div>`;
+        return;
+      }
+
+      container.innerHTML = openBatches.map(b => {
+        const price = Number(b.lot_price);
+        const profit = Math.round(price * 0.03);
+        const payout = price + profit;
+        const pctFilled = Math.min(100, Math.round(((b.total_slots - b.slots_left) / b.total_slots) * 100));
+        const iconSvg = PRODUCT_ICONS[b.icon_key] || PRODUCT_ICONS.laptop;
+        const soldOut = Number(b.slots_left) <= 0;
+        const cycleLabel = formatCycleLabel(b.cycle_minutes, b.cycle_days);
+        const limitTag = Number(b.max_per_user) > 0 ? `<span class="text-[9.5px] font-bold px-1.5 py-0.5 rounded-md surface-soft">Max ${b.max_per_user}/UID</span>` : '';
+        const autoTag = b.auto_settle ? `<span class="text-[9.5px] font-extrabold px-1.5 py-0.5 rounded-md badge-sky">Auto</span>` : '';
+
+        return `
+          <article class="crate-gradient-card rounded-3xl p-4 space-y-3.5">
+            <div class="flex items-start justify-between gap-3">
+              <div class="flex items-center gap-3 min-w-0 flex-1">
+                <div class="w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 shadow-md" style="background: var(--grad-brand);">
+                  ${iconSvg}
+                </div>
+                <div class="min-w-0 flex-1">
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <span class="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-md badge-orange">${b.batch_code}</span>
+                    ${autoTag}
+                    ${limitTag}
+                  </div>
+                  <h3 class="text-sm font-extrabold leading-snug mt-1 truncate">${b.title}</h3>
+                </div>
+              </div>
+              <span class="px-2.5 py-1 rounded-xl text-[11px] font-extrabold badge-emerald shrink-0 tabular">
+                +3%
+              </span>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2 rounded-2xl p-2.5" style="background-color: var(--bg-card-inner); border: 1px solid var(--border-subtle);">
+              <div>
+                <p class="text-[10px] font-semibold" style="color: var(--text-muted);">Crate Lot</p>
+                <p class="text-xs font-extrabold tabular mt-0.5">${formatPKR(price)}</p>
+              </div>
+              <div>
+                <p class="text-[10px] font-semibold" style="color: var(--text-muted);">3% Profit</p>
+                <p class="text-xs font-extrabold txt-emerald tabular mt-0.5">+${formatPKR(profit)}</p>
+              </div>
+              <div>
+                <p class="text-[10px] font-semibold" style="color: var(--text-muted);">Payout (${cycleLabel})</p>
+                <p class="text-xs font-extrabold brand-text-grad tabular mt-0.5">${formatPKR(payout)}</p>
+              </div>
+            </div>
+
+            <div class="space-y-1.5">
+              <div class="flex justify-between text-[11px] font-semibold">
+                <span style="color: var(--text-secondary);">${b.slots_left} of ${b.total_slots} slots open</span>
+                <span class="txt-orange tabular">${pctFilled}% funded</span>
+              </div>
+              <div class="w-full h-1.5 rounded-full overflow-hidden" style="background-color: var(--progress-track);">
+                <div class="h-full rounded-full" style="width: ${pctFilled}%; background: var(--grad-brand);"></div>
+              </div>
+            </div>
+
+            <button ${soldOut ? 'disabled' : `onclick="openOrderModal('${b.id}')"`} class="w-full py-2.5 rounded-2xl text-xs ${soldOut ? 'surface-soft opacity-50 cursor-not-allowed font-bold' : 'btn-brand'}">
+              ${soldOut ? 'Batch Sold Out' : `Book Crate Order • ${formatPKR(price)}`}
+            </button>
+          </article>`;
+      }).join('');
+    }
+
+    function setOrderFilter(filter) {
+      appState.orderFilter = filter;
+      ['all', 'active', 'settled'].forEach(f => {
+        const btn = document.getElementById(`ordFilter-${f}`);
+        const active = f === filter;
+        btn.className = active ? 'px-2.5 py-1 rounded-lg text-[11px] font-extrabold btn-brand' : 'px-2.5 py-1 rounded-lg text-[11px] font-bold';
+        btn.style.color = active ? '' : 'var(--text-secondary)';
+      });
+      renderOrders();
+    }
+
+    function renderOrders() {
+      const myOrders = appState.orders.filter(o => {
+        if (o.user_id !== appState.profile.id) return false;
+        if (appState.orderFilter !== 'all' && o.order_status !== appState.orderFilter) return false;
+        return true;
+      });
+
+      const container = document.getElementById('ordersListContainer');
+      if (!myOrders.length) {
+        container.innerHTML = `<div class="surface-box rounded-3xl p-6 text-center text-xs" style="color: var(--text-secondary);">No orders found in this view.</div>`;
+        return;
+      }
+
+      container.innerHTML = myOrders.map(o => {
+        const settled = o.order_status === 'settled';
+        const batch = o.supply_batches || { batch_code: 'BATCH', title: 'Supply Crate', icon_key: 'laptop', auto_settle: false };
+        const iconSvg = PRODUCT_ICONS[batch.icon_key] || PRODUCT_ICONS.laptop;
+        const cd = getCountdownInfo(o.unlock_at);
+        const statusBadge = settled
+          ? `<span class="px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase shrink-0 whitespace-nowrap badge-emerald">Settled +3%</span>`
+          : `<span class="px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase shrink-0 whitespace-nowrap tabular ${cd.ready ? 'badge-emerald' : 'badge-amber'}" data-unlock-at="${o.unlock_at || ''}" data-auto="${batch.auto_settle ? '1' : '0'}">${cd.text}</span>`;
+
+        return `
+          <div class="surface-box rounded-2xl p-4 space-y-3">
+            <div class="flex items-start justify-between gap-3">
+              <div class="flex items-center gap-3 min-w-0 flex-1">
+                <div class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 shadow-sm" style="background: var(--grad-brand);">${iconSvg}</div>
+                <div class="min-w-0 flex-1">
+                  <span class="text-[10px] font-extrabold txt-orange block">${batch.batch_code}</span>
+                  <h4 class="text-xs font-extrabold leading-snug truncate mt-0.5">${batch.title}</h4>
+                </div>
+              </div>
+              ${statusBadge}
+            </div>
+            <div class="grid grid-cols-3 gap-2 pt-2.5 border-t text-xs" style="border-color: var(--border-subtle);">
+              <div>
+                <p class="text-[10px] font-medium" style="color: var(--text-muted);">Locked</p>
+                <p class="font-extrabold tabular mt-0.5">${formatPKR(o.order_amount)}</p>
+              </div>
+              <div>
+                <p class="text-[10px] font-medium" style="color: var(--text-muted);">3% Return</p>
+                <p class="font-extrabold txt-emerald tabular mt-0.5">+${formatPKR(o.profit_amount)}</p>
+              </div>
+              <div class="text-right">
+                <p class="text-[10px] font-medium" style="color: var(--text-muted);">Payout</p>
+                <p class="font-extrabold brand-text-grad tabular mt-0.5">${formatPKR(o.payout_amount)}</p>
+              </div>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    function renderLedger() {
+      const myLedger = appState.ledger.filter(l => l.user_id === appState.profile.id);
+      const container = document.getElementById('ledgerListContainer');
+
+      if (!myLedger.length) {
+        container.innerHTML = `<div class="surface-box rounded-3xl p-6 text-center text-xs" style="color: var(--text-secondary);">No wallet transactions yet.</div>`;
+        return;
+      }
+
+      const labels = {
+        deposit: 'Wallet Deposit',
+        withdraw: 'Withdrawal Request',
+        batch_order: 'Crate Order Locked',
+        profit_payout: 'Batch Settled (+3%)',
+        referral_bonus: 'Team Referral Bonus (10%)'
+      };
+
+      container.innerHTML = myLedger.map(item => {
+        const isCredit = item.entry_type === 'deposit' || item.entry_type === 'profit_payout' || item.entry_type === 'referral_bonus';
+        const statusClass = item.entry_status === 'approved' || item.entry_status === 'completed'
+          ? 'badge-emerald'
+          : item.entry_status === 'rejected'
+          ? 'badge-rose'
+          : 'badge-amber';
+
+        return `
+          <div class="surface-box rounded-2xl p-3.5 flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <p class="text-xs font-extrabold truncate">${labels[item.entry_type] || item.entry_type}</p>
+              <p class="text-[10px] mt-0.5 truncate" style="color: var(--text-muted);">Ref: ${item.tx_reference || '—'} • ${new Date(item.created_at).toLocaleDateString()}</p>
+            </div>
+            <div class="text-right shrink-0">
+              <p class="text-xs font-extrabold tabular ${isCredit ? 'txt-emerald' : ''}">${isCredit ? '+' : '-'}${formatPKR(item.amount)}</p>
+              <span class="inline-block mt-1 px-2 py-0.5 rounded-full text-[9px] font-extrabold uppercase ${statusClass}">${item.entry_status}</span>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 7B. ADMIN UNIFIED TRADE DESK RENDERER (UID-ONLY PRIVACY)
+    // =========================================================================
+    function setTradeDeskFilter(filter) {
+      appState.tradeDeskFilter = filter;
+      ['all', 'lots', 'deposits', 'withdraws'].forEach(f => {
+        const btn = document.getElementById(`tdFilter-${f}`);
+        if (!btn) return;
+        const active = f === filter;
+        btn.className = active
+          ? 'px-3 py-1.5 rounded-full text-xs font-extrabold btn-brand whitespace-nowrap'
+          : 'px-3 py-1.5 rounded-full text-xs font-bold surface-soft whitespace-nowrap';
+        btn.style.color = active ? '' : 'var(--text-secondary)';
+      });
+      renderTradeDesk();
+    }
+
+    function renderTradeDesk() {
+      if (!isAdminUser()) return;
+
+      const activeLots = appState.orders.filter(o => o.order_status === 'active');
+      const readyLots = activeLots.filter(o => getCountdownInfo(o.unlock_at).ready);
+      const pendingLedger = appState.ledger.filter(l => l.entry_status === 'pending');
+
+      document.getElementById('tdActiveCount').textContent = activeLots.length;
+      document.getElementById('tdReadyCount').textContent = readyLots.length;
+      document.getElementById('tdPendingCount').textContent = pendingLedger.length;
+
+      const bulkBtn = document.getElementById('tdSettleAllBtn');
+      bulkBtn.textContent = `Settle All Ready Lots (${readyLots.length})`;
+      bulkBtn.disabled = readyLots.length === 0;
+      bulkBtn.className = readyLots.length > 0
+        ? 'w-full py-2.5 rounded-xl btn-brand text-xs flex items-center justify-center gap-1.5'
+        : 'w-full py-2.5 rounded-xl surface-soft opacity-60 text-xs font-bold flex items-center justify-center gap-1.5';
+
+      const q = (document.getElementById('tdSearchInput').value || '').trim().toLowerCase();
+      const filter = appState.tradeDeskFilter;
+
+      const feed = [];
+
+      if (filter === 'all' || filter === 'lots') {
+        activeLots.forEach(o => {
+          const uid = getUidLabel(o.user_id);
+          const batch = o.supply_batches || { batch_code: 'BATCH', title: 'Crate Lot', auto_settle: false };
+          const searchStr = `${uid} ${batch.batch_code} ${batch.title}`.toLowerCase();
+          if (q && !searchStr.includes(q)) return;
+          feed.push({ kind: 'lot', created_at: o.created_at, uid, order: o, batch });
+        });
+      }
+
+      if (filter === 'all' || filter === 'deposits' || filter === 'withdraws') {
+        pendingLedger.forEach(p => {
+          if (filter === 'deposits' && p.entry_type !== 'deposit') return;
+          if (filter === 'withdraws' && p.entry_type !== 'withdraw') return;
+          const uid = getUidLabel(p.user_id);
+          const searchStr = `${uid} ${p.entry_type} ${p.tx_reference || ''}`.toLowerCase();
+          if (q && !searchStr.includes(q)) return;
+          feed.push({ kind: 'ledger', created_at: p.created_at, uid, entry: p });
+        });
+      }
+
+      feed.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+
+      const container = document.getElementById('tdListContainer');
+      if (!feed.length) {
+        container.innerHTML = `<div class="surface-box rounded-3xl p-6 text-center text-xs" style="color: var(--text-secondary);">No pending orders, deposits, or withdrawals in this view.</div>`;
+        return;
+      }
+
+      container.innerHTML = feed.map(item => {
+        if (item.kind === 'lot') {
+          const o = item.order;
+          const cd = getCountdownInfo(o.unlock_at);
+          return `
+            <div class="surface-box rounded-2xl p-3.5 space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-1.5 min-w-0">
+                  <button type="button" onclick="copyText('${item.uid}', 'UID Copied')" class="px-2 py-0.5 rounded-md badge-orange text-[10px] font-extrabold tabular shrink-0">UID: ${item.uid}</button>
+                  <span class="text-[10px] font-bold truncate" style="color: var(--text-secondary);">${item.batch.batch_code} • ${item.batch.title}</span>
+                </div>
+                <span class="px-2 py-0.5 rounded-full text-[9.5px] font-extrabold uppercase shrink-0 tabular ${cd.ready ? 'badge-emerald' : 'badge-amber'}" data-unlock-at="${o.unlock_at || ''}" data-auto="${item.batch.auto_settle ? '1' : '0'}">${cd.text}</span>
+              </div>
+              <div class="flex items-center justify-between gap-2 pt-2 border-t" style="border-color: var(--border-subtle);">
+                <div class="flex items-center gap-3 text-xs">
+                  <div>
+                    <p class="text-[9.5px]" style="color: var(--text-muted);">Locked</p>
+                    <p class="font-extrabold tabular">${formatPKR(o.order_amount)}</p>
+                  </div>
+                  <div>
+                    <p class="text-[9.5px]" style="color: var(--text-muted);">Payout (+3%)</p>
+                    <p class="font-extrabold txt-emerald tabular">${formatPKR(o.payout_amount)}</p>
+                  </div>
+                </div>
+                <button onclick="adminSettleSingleOrder('${o.id}')" class="px-3 py-1.5 rounded-xl btn-brand text-[11px] shrink-0">
+                  Settle +3%
+                </button>
+              </div>
+            </div>`;
+        } else {
+          const p = item.entry;
+          const isDep = p.entry_type === 'deposit';
+          return `
+            <div class="surface-box rounded-2xl p-3.5 space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-1.5 min-w-0">
+                  <button type="button" onclick="copyText('${item.uid}', 'UID Copied')" class="px-2 py-0.5 rounded-md badge-orange text-[10px] font-extrabold tabular shrink-0">UID: ${item.uid}</button>
+                  <span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase ${isDep ? 'badge-emerald' : 'badge-amber'}">${isDep ? 'DEPOSIT' : 'WITHDRAW'}</span>
+                </div>
+                <span class="text-[10px] font-semibold" style="color: var(--text-muted);">${new Date(p.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+              </div>
+              <div class="flex items-center justify-between gap-2 pt-2 border-t" style="border-color: var(--border-subtle);">
+                <div class="min-w-0">
+                  <p class="text-sm font-extrabold tabular">${formatPKR(p.amount)}</p>
+                  <p class="text-[10px] truncate" style="color: var(--text-muted);">Ref: ${p.tx_reference || 'N/A'}</p>
+                </div>
+                <div class="flex gap-1.5 shrink-0">
+                  <button onclick="adminProcessLedger('${p.id}', 'approve')" class="px-3 py-1.5 rounded-xl bg-emerald-500 text-slate-950 text-[11px] font-extrabold">Approve</button>
+                  <button onclick="adminProcessLedger('${p.id}', 'reject')" class="px-2.5 py-1.5 rounded-xl badge-rose text-[11px] font-extrabold">Reject</button>
+                </div>
+              </div>
+            </div>`;
+        }
+      }).join('');
+    }
+
+    function renderAdminPanel() {
+      if (!isAdminUser()) return;
+
+      const pending = appState.ledger.filter(l => l.entry_status === 'pending');
+      document.getElementById('adminPendingBadge').textContent = pending.length;
+
+      const openBatches = appState.batches.filter(b => b.batch_status === 'open');
+      const batchesEl = document.getElementById('adminBatchesContainer');
+      if (!openBatches.length) {
+        batchesEl.innerHTML = `<p class="text-xs" style="color: var(--text-secondary);">No open batches to settle.</p>`;
+      } else {
+        batchesEl.innerHTML = openBatches.map(b => {
+          const activeCount = appState.orders.filter(o => o.batch_id === b.id && o.order_status === 'active').length;
+          const cycleLbl = formatCycleLabel(b.cycle_minutes, b.cycle_days);
+          return `
+            <div class="surface-soft rounded-xl p-3 flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <p class="text-xs font-extrabold truncate">${b.batch_code} • ${b.title}</p>
+                <p class="text-[10px]" style="color: var(--text-secondary);">${formatPKR(b.lot_price)} • ${cycleLbl} • ${activeCount} Active</p>
+              </div>
+              <button onclick="adminSettleBatch('${b.id}')" class="px-3 py-1.5 rounded-xl btn-brand text-[11px] shrink-0">
+                Settle Batch
+              </button>
+            </div>`;
+        }).join('');
+      }
+    }
+
+    // =========================================================================
+    // 8. TAB SWITCHING & STRICT HOME-ONLY AD CARD VISIBILITY
+    // =========================================================================
+    function switchTab(tab) {
+      if ((tab === 'admin' || tab === 'tradedesk') && !isAdminUser()) {
+        showToast('Unauthorized access');
+        return;
+      }
+      appState.activeTab = tab;
+
+      // Promo Ad Banner STRICTLY on Home Dashboard ONLY
+      const offerBanner = document.getElementById('homeOfferBanner');
+      if (offerBanner) offerBanner.classList.toggle('hidden', tab !== 'home');
+
+      // Wallet Balance Hero Card on Home & Wallet ONLY
+      const walletHero = document.getElementById('walletHeroSection');
+      if (walletHero) walletHero.classList.toggle('hidden', tab !== 'home' && tab !== 'wallet');
+
+      ['home', 'crates', 'orders', 'tradedesk', 'wallet', 'my', 'admin'].forEach(t => {
+        const panel = document.getElementById(`tab-${t}`);
+        if (panel) panel.classList.toggle('hidden', t !== tab);
+        const navBtn = document.getElementById(`nav-${t}`);
+        if (navBtn) navBtn.classList.toggle('is-active', t === tab);
+      });
+
+      if (tab === 'home' && appState.sessionUser) {
+        startOfferTimer();
+      } else {
+        stopOfferTimer();
+      }
+
+      const scroller = document.getElementById('appScrollArea');
+      if (scroller) scroller.scrollTop = 0;
+    }
+
+    // =========================================================================
+    // 8B. MY TAB ACTIONS (HISTORY, TEAM, INVITE, PASSWORD, TELEGRAM)
+    // =========================================================================
+    function openHistoryModal(type) {
+      const titleEl = document.getElementById('historyModalTitle');
+      const subEl = document.getElementById('historyModalSub');
+      const listEl = document.getElementById('historyModalList');
+
+      if (type === 'buy') {
+        titleEl.textContent = 'Buy History';
+        subEl.textContent = 'All booked wholesale crate lots';
+        const myOrders = appState.orders.filter(o => o.user_id === appState.profile.id);
+        if (!myOrders.length) {
+          listEl.innerHTML = `<div class="surface-soft rounded-2xl p-5 text-center text-xs" style="color: var(--text-secondary);">No crate purchases yet.</div>`;
+        } else {
+          listEl.innerHTML = myOrders.map(o => {
+            const b = o.supply_batches || { batch_code: 'BATCH', title: 'Crate Lot' };
+            const settled = o.order_status === 'settled';
+            return `
+              <div class="surface-soft rounded-2xl p-3.5 flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <p class="text-xs font-extrabold truncate">${b.batch_code} • ${b.title}</p>
+                  <p class="text-[10px] mt-0.5" style="color: var(--text-muted);">${new Date(o.created_at).toLocaleString()}</p>
+                </div>
+                <div class="text-right shrink-0">
+                  <p class="text-xs font-extrabold tabular">${formatPKR(o.order_amount)}</p>
+                  <span class="inline-block mt-1 px-2 py-0.5 rounded-full text-[9px] font-extrabold uppercase ${settled ? 'badge-emerald' : 'badge-amber'}">${settled ? 'Settled +3%' : 'Active'}</span>
+                </div>
+              </div>`;
+          }).join('');
+        }
+      } else if (type === 'sell') {
+        titleEl.textContent = 'Sell History';
+        subEl.textContent = 'Settled payouts, referral rewards & withdrawals';
+        const sellItems = appState.ledger.filter(l =>
+          l.user_id === appState.profile.id &&
+          (l.entry_type === 'withdraw' || l.entry_type === 'profit_payout' || l.entry_type === 'referral_bonus')
+        );
+        if (!sellItems.length) {
+          listEl.innerHTML = `<div class="surface-soft rounded-2xl p-5 text-center text-xs" style="color: var(--text-secondary);">No sell or payout records yet.</div>`;
+        } else {
+          listEl.innerHTML = sellItems.map(item => {
+            const label = item.entry_type === 'withdraw' ? 'Withdrawal' : item.entry_type === 'referral_bonus' ? 'Referral Bonus (10%)' : 'Lot Settled (+3%)';
+            const isCredit = item.entry_type !== 'withdraw';
+            const statusClass = item.entry_status === 'approved' || item.entry_status === 'completed' ? 'badge-emerald' : item.entry_status === 'rejected' ? 'badge-rose' : 'badge-amber';
+            return `
+              <div class="surface-soft rounded-2xl p-3.5 flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <p class="text-xs font-extrabold truncate">${label}</p>
+                  <p class="text-[10px] mt-0.5 truncate" style="color: var(--text-muted);">Ref: ${item.tx_reference || '—'} • ${new Date(item.created_at).toLocaleDateString()}</p>
+                </div>
+                <div class="text-right shrink-0">
+                  <p class="text-xs font-extrabold tabular ${isCredit ? 'txt-emerald' : ''}">${isCredit ? '+' : '-'}${formatPKR(item.amount)}</p>
+                  <span class="inline-block mt-1 px-2 py-0.5 rounded-full text-[9px] font-extrabold uppercase ${statusClass}">${item.entry_status}</span>
+                </div>
+              </div>`;
+          }).join('');
+        }
+      } else {
+        titleEl.textContent = 'Recharge History';
+        subEl.textContent = 'All wallet deposits & TRX verifications';
+        const deposits = appState.ledger.filter(l => l.user_id === appState.profile.id && l.entry_type === 'deposit');
+        if (!deposits.length) {
+          listEl.innerHTML = `<div class="surface-soft rounded-2xl p-5 text-center text-xs" style="color: var(--text-secondary);">No deposit records yet.</div>`;
+        } else {
+          listEl.innerHTML = deposits.map(item => {
+            const statusClass = item.entry_status === 'approved' || item.entry_status === 'completed' ? 'badge-emerald' : item.entry_status === 'rejected' ? 'badge-rose' : 'badge-amber';
+            return `
+              <div class="surface-soft rounded-2xl p-3.5 flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <p class="text-xs font-extrabold truncate">Wallet Recharge</p>
+                  <p class="text-[10px] mt-0.5 truncate" style="color: var(--text-muted);">TRX: ${item.tx_reference || '—'} • ${new Date(item.created_at).toLocaleDateString()}</p>
+                </div>
+                <div class="text-right shrink-0">
+                  <p class="text-xs font-extrabold txt-emerald tabular">+${formatPKR(item.amount)}</p>
+                  <span class="inline-block mt-1 px-2 py-0.5 rounded-full text-[9px] font-extrabold uppercase ${statusClass}">${item.entry_status}</span>
+                </div>
+              </div>`;
+          }).join('');
+        }
+      }
+
+      document.getElementById('historyModal').classList.remove('hidden');
+    }
+
+    async function openTeamModal() {
+      document.getElementById('teamModal').classList.remove('hidden');
+      const listEl = document.getElementById('teamListContainer');
+      listEl.innerHTML = `<div class="surface-soft rounded-2xl p-4 text-center text-xs" style="color: var(--text-secondary);">Loading team...</div>`;
+
+      const { data, error } = await sb.rpc('get_my_team');
+      if (error) {
+        listEl.innerHTML = `<div class="surface-soft rounded-2xl p-4 text-center text-xs txt-rose">${error.message}</div>`;
+        return;
+      }
+
+      const team = data || [];
+      const totalSettled = team.reduce((acc, m) => acc + Number(m.settled_orders || 0), 0);
+      const totalComm = team.reduce((acc, m) => acc + Number(m.my_commission || 0), 0);
+
+      document.getElementById('teamCountVal').textContent = team.length;
+      document.getElementById('teamOrdersVal').textContent = totalSettled;
+      document.getElementById('teamCommVal').textContent = formatPKR(totalComm);
+
+      if (!team.length) {
+        listEl.innerHTML = `<div class="surface-soft rounded-2xl p-5 text-center text-xs" style="color: var(--text-secondary);">No team members yet. Share your referral code from Invite Friends!</div>`;
+        return;
+      }
+
+      listEl.innerHTML = team.map(m => `
+        <div class="surface-soft rounded-2xl p-3 flex items-center justify-between gap-2">
+          <div>
+            <span class="px-2 py-0.5 rounded-md badge-orange text-[10px] font-extrabold tabular">UID: ${m.member_uid}</span>
+            <p class="text-[10px] mt-1" style="color: var(--text-muted);">Joined ${new Date(m.joined_at).toLocaleDateString()} • ${m.settled_orders} settled lot(s)</p>
+          </div>
+          <div class="text-right">
+            <p class="text-[9.5px]" style="color: var(--text-muted);">Earned</p>
+            <p class="text-xs font-extrabold txt-emerald tabular">+${formatPKR(m.my_commission)}</p>
+          </div>
+        </div>`).join('');
+    }
+
+    function openInviteModal() {
+      const code = (appState.profile && appState.profile.referral_code) || 'TC------';
+      document.getElementById('inviteCodeText').textContent = code;
+      const canBind = Boolean(appState.profile && !appState.profile.referred_by);
+      document.getElementById('bindSponsorBox').classList.toggle('hidden', !canBind);
+      document.getElementById('bindSponsorInput').value = '';
+      document.getElementById('inviteModal').classList.remove('hidden');
+    }
+
+    function shareInviteText() {
+      const code = (appState.profile && appState.profile.referral_code) || '';
+      const msg = `Join TradeCrate and earn fixed +3% settlement on wholesale lots! Use my optional referral code: ${code}`;
+      if (navigator.share) {
+        navigator.share({ title: 'TradeCrate Invite', text: msg }).catch(() => copyText(msg, 'Invite Text Copied'));
+      } else {
+        copyText(msg, 'Invite Text Copied');
+      }
+    }
+
+    async function handleBindSponsor() {
+      const code = document.getElementById('bindSponsorInput').value.trim().toUpperCase();
+      if (!code) { showToast('Enter a valid referral code'); return; }
+      const btn = document.getElementById('bindSponsorBtn');
+      btn.disabled = true;
+      try {
+        const { data, error } = await sb.rpc('apply_referral_code', { p_code: code });
+        if (error) throw error;
+        if (!data) throw new Error('Invalid code or already linked');
+        showToast('Referral code linked successfully!');
+        closeModal('inviteModal');
+        await refreshAllData();
+      } catch (err) {
+        showToast(err.message || 'Could not apply referral code');
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function openPasswordModal() {
+      document.getElementById('newPassInput').value = '';
+      document.getElementById('confirmPassInput').value = '';
+      document.getElementById('passwordModal').classList.remove('hidden');
+    }
+
+    async function handlePasswordUpdate(e) {
+      e.preventDefault();
+      const p1 = document.getElementById('newPassInput').value;
+      const p2 = document.getElementById('confirmPassInput').value;
+      if (p1 !== p2) { showToast('Passwords do not match'); return; }
+      const btn = document.getElementById('updatePassBtn');
+      btn.disabled = true;
+      btn.textContent = 'Updating...';
+      try {
+        const { error } = await sb.auth.updateUser({ password: p1 });
+        if (error) throw error;
+        closeModal('passwordModal');
+        showToast('Password updated successfully!');
+      } catch (err) {
+        showToast(err.message || 'Password update failed');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Update Password';
+      }
+    }
+
+    function openTelegramModal() {
+      document.getElementById('telegramHandleInput').value = (appState.profile && appState.profile.telegram_handle) || '';
+      document.getElementById('telegramModal').classList.remove('hidden');
+    }
+
+    async function handleTelegramSave(e) {
+      e.preventDefault();
+      const handle = document.getElementById('telegramHandleInput').value.trim();
+      const btn = document.getElementById('saveTelegramBtn');
+      btn.disabled = true;
+      try {
+        const { error } = await sb.rpc('update_telegram_handle', { p_handle: handle });
+        if (error) throw error;
+        closeModal('telegramModal');
+        showToast(handle ? 'Telegram linked successfully!' : 'Telegram unlinked');
+        await refreshAllData();
+      } catch (err) {
+        showToast(err.message || 'Failed to save Telegram');
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    // =========================================================================
+    // 8C. ORDER, WALLET & ADMIN ACTIONS
+    // =========================================================================
+    function openOrderModal(batchId) {
+      const batch = appState.batches.find(b => b.id === batchId);
+      if (!batch) return;
+      appState.selectedBatch = batch;
+
+      const price = Number(batch.lot_price);
+      const profit = Math.round(price * 0.03);
+      const payout = price + profit;
+
+      document.getElementById('modalProductIcon').innerHTML = PRODUCT_ICONS[batch.icon_key] || PRODUCT_ICONS.laptop;
+      document.getElementById('modalCrateCode').textContent = batch.batch_code;
+      document.getElementById('modalCrateTitle').textContent = batch.title;
+      document.getElementById('modalPrincipal').textContent = formatPKR(price);
+      document.getElementById('modalProfit').textContent = '+' + formatPKR(profit);
+      document.getElementById('modalCycle').textContent = formatCycleLabel(batch.cycle_minutes, batch.cycle_days);
+      document.getElementById('modalSettleMode').textContent = batch.auto_settle ? 'Auto-Settle on Timer' : 'Admin 1-Click Approval';
+      document.getElementById('modalPayout').textContent = formatPKR(payout);
+      document.getElementById('orderModal').classList.remove('hidden');
+    }
+
+    function closeOrderModal() {
+      document.getElementById('orderModal').classList.add('hidden');
+      appState.selectedBatch = null;
+    }
+
+    async function confirmBookOrder() {
+      if (!appState.selectedBatch) return;
+      const btn = document.getElementById('confirmOrderBtn');
+      btn.disabled = true;
+      btn.textContent = 'Locking Order...';
+
+      try {
+        const { error } = await sb.rpc('book_crate_order', { p_batch_id: appState.selectedBatch.id });
+        if (error) throw error;
+        closeOrderModal();
+        showToast('Crate order locked! +3% return scheduled.');
+        await refreshAllData();
+      } catch (err) {
+        showToast(err.message || 'Could not book order');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Confirm & Lock Crate Order';
+      }
+    }
+
+    function openWalletModal(mode) {
+      appState.walletModalMode = mode;
+      const isDeposit = mode === 'deposit';
+      document.getElementById('walletModalTitle').textContent = isDeposit ? 'Deposit Funds to Wallet' : 'Withdraw Wallet Balance';
+      document.getElementById('walletRefLabel').textContent = isDeposit ? 'JazzCash / Easypaisa / Bank TRX ID' : 'Your Receiving Account & Number';
+      document.getElementById('walletRefInput').placeholder = isDeposit ? 'e.g. TRX-88291034' : 'e.g. JazzCash 0300-1234567';
+      document.getElementById('walletAmountInput').value = '';
+      document.getElementById('walletRefInput').value = '';
+      document.getElementById('walletModal').classList.remove('hidden');
+    }
+
+    function closeWalletModal() {
+      document.getElementById('walletModal').classList.add('hidden');
+    }
+
+    function setWalletAmount(val) {
+      document.getElementById('walletAmountInput').value = val;
+    }
+
+    async function handleWalletSubmit(e) {
+      e.preventDefault();
+      const amount = Number(document.getElementById('walletAmountInput').value);
+      const ref = document.getElementById('walletRefInput').value.trim();
+
+      if (appState.walletModalMode === 'withdraw' && amount > Number(appState.profile.wallet_balance)) {
+        showToast('Insufficient available wallet balance');
+        return;
+      }
+
+      const btn = document.getElementById('walletSubmitBtn');
+      btn.disabled = true;
+      try {
+        const { error } = await sb.from('ledger_entries').insert({
+          user_id: appState.profile.id,
+          entry_type: appState.walletModalMode,
+          amount,
+          tx_reference: ref,
+          entry_status: 'pending'
+        });
+        if (error) throw error;
+        closeWalletModal();
+        showToast(`${appState.walletModalMode === 'deposit' ? 'Deposit' : 'Withdrawal'} request submitted`);
+        await refreshAllData();
+      } catch (err) {
+        showToast(err.message || 'Request failed');
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function adminProcessLedger(entryId, action) {
+      if (!isAdminUser()) return;
+      try {
+        const { error } = await sb.rpc('admin_process_ledger', { p_entry_id: entryId, p_action: action });
+        if (error) throw error;
+        showToast(`Entry ${action}d successfully`);
+        await refreshAllData();
+      } catch (err) {
+        showToast(err.message || 'Admin action failed');
+      }
+    }
+
+    async function adminSettleSingleOrder(orderId) {
+      if (!isAdminUser()) return;
+      try {
+        const { data, error } = await sb.rpc('admin_settle_single_order', { p_order_id: orderId });
+        if (error) throw error;
+        showToast(data ? 'Order settled! +3% credited (+10% ref share if any)' : 'Order already settled');
+        await refreshAllData();
+      } catch (err) {
+        showToast(err.message || 'Settlement failed');
+      }
+    }
+
+    async function adminSettleAllReady() {
+      if (!isAdminUser()) return;
+      const btn = document.getElementById('tdSettleAllBtn');
+      btn.disabled = true;
+      btn.textContent = 'Settling Ready Lots...';
+      try {
+        const { data, error } = await sb.rpc('admin_settle_ready_orders');
+        if (error) throw error;
+        showToast(`Settled ${data || 0} ready order(s) with +3% payout!`);
+        await refreshAllData();
+      } catch (err) {
+        showToast(err.message || 'Bulk settlement failed');
+      }
+    }
+
+    async function adminSettleBatch(batchId) {
+      if (!isAdminUser()) return;
+      try {
+        const { data, error } = await sb.rpc('admin_settle_batch', { p_batch_id: batchId });
+        if (error) throw error;
+        showToast(`Batch settled! ${data || 0} order(s) credited +3%`);
+        await refreshAllData();
+      } catch (err) {
+        showToast(err.message || 'Batch settlement failed');
+      }
+    }
+
+    async function handleCreateCrate(e) {
+      e.preventDefault();
+      if (!isAdminUser()) return;
+
+      const tierSelectVal = document.getElementById('newCrateTier').value;
+      const lotPrice = tierSelectVal === 'custom'
+        ? Number(document.getElementById('newCrateCustomPrice').value)
+        : Number(tierSelectVal);
+
+      if (!lotPrice || lotPrice < 100) {
+        showToast('Kam az kam Rs 100 ki valid crate price daalein');
+        return;
+      }
+
+      const cycleVal = Math.max(1, Number(document.getElementById('newCrateCycleValue').value || 1));
+      const cycleUnit = document.getElementById('newCrateCycleUnit').value;
+      const cycleMinutes = cycleUnit === 'days' ? cycleVal * 1440 : cycleUnit === 'hours' ? cycleVal * 60 : cycleVal;
+      const cycleDays = Math.floor(cycleMinutes / 1440);
+      const maxPerUser = Math.max(0, Number(document.getElementById('newCrateMaxPerUser').value || 0));
+      const autoSettle = Boolean(document.getElementById('newCrateAutoSettle').checked);
+      const slots = Number(document.getElementById('newCrateSlots').value);
+
+      const payload = {
+        batch_code: document.getElementById('newCrateCode').value.trim().toUpperCase(),
+        title: document.getElementById('newCrateTitle').value.trim(),
+        niche_category: document.getElementById('newCrateCategory').value,
+        icon_key: document.getElementById('newCrateIcon').value,
+        lot_price: lotPrice,
+        profit_rate: 3.00,
+        cycle_days: cycleDays,
+        cycle_minutes: cycleMinutes,
+        max_per_user: maxPerUser,
+        auto_settle: autoSettle,
+        total_slots: slots,
+        slots_left: slots,
+        batch_status: 'open'
+      };
+
+      try {
+        const { error } = await sb.from('supply_batches').insert(payload);
+        if (error) throw error;
+        e.target.reset();
+        document.getElementById('newCrateCycleValue').value = 1;
+        document.getElementById('newCrateSlots').value = 25;
+        document.getElementById('newCrateMaxPerUser').value = 1;
+        toggleCustomPriceInput();
+        showToast(`Published ${payload.batch_code} (${formatCycleLabel(cycleMinutes, cycleDays)})`);
+        await refreshAllData();
+      } catch (err) {
+        showToast(err.message || 'Failed to publish crate');
+      }
+    }
+
+    // =========================================================================
+    // 9. LIGHTWEIGHT 1-SECOND LIVE COUNTDOWN & AUTO-SETTLE TRIGGER
+    // =========================================================================
+    let liveTicker = null;
+
+    function stopLiveTicker() {
+      clearInterval(liveTicker);
+      liveTicker = null;
+    }
+
+    function startLiveTicker() {
+      stopLiveTicker();
+      liveTicker = setInterval(() => {
+        if (appState.activeTab !== 'orders' && appState.activeTab !== 'tradedesk') return;
+        const nodes = document.querySelectorAll('[data-unlock-at]');
+        if (!nodes.length) return;
+        let readyCount = 0;
+        let shouldAutoClaim = false;
+
+        nodes.forEach(el => {
+          const ts = el.getAttribute('data-unlock-at');
+          const info = getCountdownInfo(ts);
+          el.textContent = info.text;
+          if (info.ready) {
+            readyCount++;
+            el.classList.remove('badge-amber');
+            el.classList.add('badge-emerald');
+            if (el.getAttribute('data-auto') === '1') shouldAutoClaim = true;
+          }
+        });
+
+        if (appState.activeTab === 'tradedesk' && isAdminUser()) {
+          const tdReady = document.getElementById('tdReadyCount');
+          const bulkBtn = document.getElementById('tdSettleAllBtn');
+          if (tdReady) tdReady.textContent = readyCount;
+          if (bulkBtn && !bulkBtn.textContent.includes('Settling')) {
+            bulkBtn.textContent = `Settle All Ready Lots (${readyCount})`;
+            bulkBtn.disabled = readyCount === 0;
+            bulkBtn.className = readyCount > 0
+              ? 'w-full py-2.5 rounded-xl btn-brand text-xs flex items-center justify-center gap-1.5'
+              : 'w-full py-2.5 rounded-xl surface-soft opacity-60 text-xs font-bold flex items-center justify-center gap-1.5';
+          }
+        }
+
+        if (shouldAutoClaim && (Date.now() - appState.lastAutoClaimTs) > 6000) {
+          appState.lastAutoClaimTs = Date.now();
+          refreshAllData(false, false);
+        }
+      }, 1000);
+    }
+
+    // =========================================================================
+    // 10. SMOOTH 5-SECOND OFFER CAROUSEL (HOME TAB ONLY)
+    // =========================================================================
+    let offerIdx = 0;
+    let offerTimer = null;
+    const TOTAL_OFFERS = 3;
+
+    function stopOfferTimer() {
+      clearInterval(offerTimer);
+      offerTimer = null;
+    }
+
+    function startOfferTimer() {
+      stopOfferTimer();
+      offerTimer = setInterval(() => goToOfferSlide(offerIdx + 1), 5000);
+    }
+
+    function goToOfferSlide(index) {
+      offerIdx = ((index % TOTAL_OFFERS) + TOTAL_OFFERS) % TOTAL_OFFERS;
+      const track = document.getElementById('offer3dTrack');
+      if (track) track.style.transform = `translate3d(-${offerIdx * 100}%, 0, 0)`;
+
+      const dots = document.querySelectorAll('#offer3dDots .offer-dot');
+      dots.forEach((d, i) => {
+        d.classList.remove('is-active');
+        if (i === offerIdx) {
+          void d.offsetWidth;
+          d.classList.add('is-active');
+        }
+      });
+
+      if (appState.activeTab === 'home') startOfferTimer();
+    }
+
+    (function initOfferSwipe() {
+      const stage = document.getElementById('offer3dStage');
+      if (!stage) return;
+      let startX = 0;
+      stage.addEventListener('touchstart', (e) => { startX = e.touches[0].clientX; }, { passive: true });
+      stage.addEventListener('touchend', (e) => {
+        const diff = e.changedTouches[0].clientX - startX;
+        if (Math.abs(diff) > 40) goToOfferSlide(diff < 0 ? offerIdx + 1 : offerIdx - 1);
+      }, { passive: true });
+    })();
+
+    applyTheme(appState.theme);
+    switchTab('home');
+
+    sb.auth.onAuthStateChange(async (_event, session) => {
+      appState.sessionUser = session ? session.user : null;
+      if (appState.sessionUser) {
+        await refreshAllData();
+      } else {
+        appState.profile = null;
+        appState.uidMap = {};
+        stopOfferTimer();
+        stopLiveTicker();
+        updateShellVisibility();
+      }
+    });
+  </script>
+<style>
+  html, body { overscroll-behavior-y: contain; }
+  #tc-ptr-indicator {
+    position: fixed; top: 12px; left: 50%; transform: translate(-50%, -80px);
+    z-index: 9999; background: #11192c; color: #facc15;
+    border: 1px solid rgba(250, 204, 21, 0.35); border-radius: 999px;
+    padding: 7px 16px; font-size: 12px; font-weight: 700;
+    display: flex; align-items: center; gap: 8px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.45);
+    transition: transform 0.2s ease, opacity 0.2s ease; opacity: 0; pointer-events: none;
+  }
+  #tc-ptr-indicator.visible { opacity: 1; }
+  @keyframes tcSpin { to { transform: rotate(360deg); } }
+  .tc-spin { display: inline-block; animation: tcSpin 0.8s linear infinite; }
+</style>
+<div id="tc-ptr-indicator"><span id="tc-ptr-icon">↓</span><span id="tc-ptr-text">Pull to refresh</span></div>
+<script>
+(function() {
+  const pill = document.getElementById('tc-ptr-indicator');
+  const icon = document.getElementById('tc-ptr-icon');
+  const text = document.getElementById('tc-ptr-text');
+  let startY = 0, pulling = false, refreshing = false, dist = 0;
+
+  window.addEventListener('touchstart', (e) => {
+    if (refreshing || window.scrollY > 2) return;
+    if (e.target && e.target.closest && e.target.closest('[id$="Modal"]')) return;
+    startY = e.touches[0].clientY;
+    pulling = true;
+    dist = 0;
+  }, { passive: true });
+
+  window.addEventListener('touchmove', (e) => {
+    if (!pulling || refreshing) return;
+    if (window.scrollY > 2) { pulling = false; return; }
+    dist = e.touches[0].clientY - startY;
+    if (dist > 15) {
+      const pull = Math.min(dist * 0.45, 78);
+      pill.classList.add('visible');
+      pill.style.transform = `translate(-50%, ${pull - 12}px)`;
+      if (dist > 85) {
+        icon.textContent = '↻';
+        text.textContent = 'Release to refresh';
+      } else {
+        icon.textContent = '↓';
+        text.textContent = 'Pull to refresh';
+      }
+    }
+  }, { passive: true });
+
+  window.addEventListener('touchend', async () => {
+    if (!pulling || refreshing) return;
+    pulling = false;
+    if (dist > 85) {
+      refreshing = true;
+      icon.textContent = '⟳';
+      icon.classList.add('tc-spin');
+      text.textContent = 'Refreshing...';
+      pill.style.transform = 'translate(-50%, 54px)';
+      try {
+        if (typeof refreshAllData === 'function') await refreshAllData(true);
+        if (typeof showToast === 'function') showToast('Dashboard updated!');
+      } catch (_) {}
+      setTimeout(() => {
+        icon.classList.remove('tc-spin');
+        pill.classList.remove('visible');
+        pill.style.transform = 'translate(-50%, -80px)';
+        refreshing = false;
+      }, 450);
+    } else {
+      pill.classList.remove('visible');
+      pill.style.transform = 'translate(-50%, -80px)';
+    }
+  });
+})();
+</script>
+</body>
+</html>
